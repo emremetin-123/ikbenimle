@@ -13,7 +13,8 @@ process.env.NODE_ENV = 'test';
 const setupDb = require('../database');
 const { runMigrations } = require('../migrations');
 const { setAuthDatabase } = require('../middleware/auth');
-const { createModuleGuard } = require('../modules/settings/moduleSettingsService');
+const { OPTIONAL_MODULES, createModuleGuard } = require('../modules/settings/moduleSettingsService');
+const { buildPayload } = require('../services/notificationTemplateService');
 const { buildChatbotContext } = require('../services/chatbotContextService');
 
 const hash = value => crypto.createHash('sha256').update(value).digest('hex');
@@ -29,6 +30,7 @@ test('kapatilan modul menude ve APIde kapanir, kayitlar korunur', async t => {
     app.use('/api', createModuleGuard(db));
     app.use('/api', require('../routes/auth')(db));
     app.use('/api/admin', require('../routes/admin')(db));
+    app.use('/api/personal-info', require('../routes/personalInfo')(db));
     app.use('/api', require('../routes/personalInfo')(db));
     app.use('/api/leave-requests', require('../routes/leave')(db));
     app.use((err, _req, res, _next) => res.status(err.status || 500).json({ error: err.code || err.message }));
@@ -82,7 +84,8 @@ test('kapatilan modul menude ve APIde kapanir, kayitlar korunur', async t => {
 
     for (const [role, method, url] of [
         ['employee', 'GET', '/leave-requests'], ['employee', 'POST', '/Leave-Requests/'],
-        ['admin', 'GET', '/leave-requests/admin'], ['employee', 'GET', '/documents'], ['admin', 'POST', '/admin/documents']
+        ['admin', 'GET', '/leave-requests/admin'], ['employee', 'GET', '/documents'], ['admin', 'POST', '/admin/documents'],
+        ['employee', 'GET', '/personal-info/documents'], ['admin', 'POST', '/Personal-Info/admin/documents']
     ]) {
         const blocked = await call(role, method, url, method === 'POST' ? request : undefined);
         assert.equal(blocked.status, 403, url);
@@ -92,6 +95,55 @@ test('kapatilan modul menude ve APIde kapanir, kayitlar korunur', async t => {
     assert.equal((await call('admin', 'GET', '/admin/document-requests')).status, 200);
     assert.deepEqual((await buildChatbotContext(db, { id: users.employee })).leaveRequests, []);
 
+    // Her modül kendi adreslerini kapatır, diğerlerininkini kapatmaz.
+    const samples = {
+        leave: ['/leave-requests/balance'],
+        payroll: ['/documents', '/admin/document-user-options'],
+        document_requests: ['/document-requests', '/admin/document-request-types'],
+        education: ['/videos/summary', '/video/1', '/lesson/1/watch', '/assignment/1/certificate.pdf', '/admin/all-videos',
+            '/admin/video/1', '/admin/assign', '/admin/assignments/1', '/admin/assignment-user-options', '/admin/stats/options',
+            '/polyvalence/admin/gaps/assign-training'],
+        announcements: ['/announcements/home-preview', '/admin/announcements'],
+        news: ['/news/home-preview', '/admin/news/1'],
+        feedback: ['/feedback/mine', '/admin/feedback'],
+        surveys: ['/surveys', '/admin/surveys'],
+        mood: ['/mood-check/today', '/mood-check/admin'],
+        careers: ['/careers/jobs', '/careers/admin/jobs'],
+        knowledge: ['/knowledge/categories', '/admin/knowledge/items'],
+        meals: ['/meal-menu/today', '/admin/meal-menu'],
+        service_routes: ['/service-routes', '/admin/service-routes'],
+        polyvalence: ['/polyvalence/my-tasks', '/polyvalence/admin/periods'],
+        directory: ['/directory', '/directory/birthdays/today'],
+        reminders: ['/reminders'],
+        weather: ['/weather/today']
+    };
+    assert.deepEqual(Object.keys(samples).sort(), [...OPTIONAL_MODULES].sort());
+    const guard = createModuleGuard(db);
+    const isBlocked = async url => {
+        let blocked = false;
+        const res = { status: () => ({ json: () => { blocked = true; } }) };
+        await guard({ path: url }, res, () => {});
+        return blocked;
+    };
+    for (const name of OPTIONAL_MODULES) {
+        assert.equal((await save('admin', [name])).status, 200);
+        for (const [owner, urls] of Object.entries(samples)) {
+            for (const url of urls) {
+                const expected = owner === name || (name === 'polyvalence' && url.startsWith('/polyvalence/'));
+                assert.equal(await isBlocked(url), expected, `${name} kapali: ${url}`);
+            }
+        }
+    }
+    assert.equal((await save('admin', OPTIONAL_MODULES)).status, 200);
+    for (const url of ['/session', '/logout', '/user/profile', '/personal-info', '/personal-info/photo', '/admin/users',
+        '/admin/module-settings', '/admin/ai-settings', '/admin/audit-logs', '/notifications/admin/stats',
+        '/certificates/REF/verify', '/integrations/v1/employees/sync', '/chatbot/settings']) {
+        assert.equal(await isBlocked(url), false, url);
+    }
+    assert.equal((await buildPayload(db, 'announcement_created', {}, { force: true })).enabled, false);
+    assert.deepEqual((await buildChatbotContext(db, { id: users.employee })).directory, []);
+
     assert.equal((await save('admin', [])).status, 200);
+    assert.equal((await buildPayload(db, 'announcement_created')).enabled, true);
     assert.equal((await call('employee', 'GET', '/leave-requests')).body.items.length, 1);
 });

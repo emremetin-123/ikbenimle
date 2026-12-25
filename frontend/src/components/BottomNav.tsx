@@ -1,7 +1,10 @@
 import { NavLink } from '../router';
+import { useAuth } from '../AuthContext';
+import { isModuleEnabled } from '../modules';
 import { Home, UserCircle, Search } from 'lucide-react';
 
 export const BottomNav = () => {
+    const { user } = useAuth();
     return (
         <nav className="bottom-nav" aria-label="Mobil ana menü">
             <NavLink 
@@ -17,13 +20,13 @@ export const BottomNav = () => {
                 <span>Profilim</span>
             </NavLink>
 
-            <NavLink 
+            {isModuleEnabled(user, 'directory') && <NavLink
                 to="/employee/rehber" 
                 className={({ isActive }) => isActive ? 'bottom-nav-item active' : 'bottom-nav-item'}
             >
                 <Search size={22} aria-hidden="true" />
                 <span>Rehber</span>
-            </NavLink>
+            </NavLink>}
         </nav>
     );
 };

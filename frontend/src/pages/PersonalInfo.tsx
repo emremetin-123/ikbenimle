@@ -4,6 +4,7 @@ import { Camera, UserCircle } from 'lucide-react';
 import { useAuth } from '../AuthContext';
 import { ProfileAvatarImage } from '../components/ProfileAvatarImage';
 import type { EmployeeTrainingSummary, Profile, Video } from '../types';
+import { isModuleEnabled } from '../modules';
 import { api } from '../services/api';
 import { queryKeys } from '../queryClient';
 import { profileUpdatePayload } from './personal-info/personalInfoSupport';
@@ -19,6 +20,7 @@ import { ProfileSummary } from './personal-info/ProfileSummary';
 export const PersonalInfo = () => {
   const { user, touchSession } = useAuth();
   const queryClient = useQueryClient();
+  const educationEnabled = isModuleEnabled(user, 'education');
   const [badgePage, setBadgePage] = useState(1);
   const [message, setMessage] = useState('');
   const [certificate, setCertificate] = useState<Video | null>(null);
@@ -31,12 +33,14 @@ export const PersonalInfo = () => {
   const summaryQuery = useQuery({
     queryKey: queryKeys.employeeTrainingSummary,
     queryFn: () => api.get<EmployeeTrainingSummary>('/api/videos/summary'),
+    enabled: educationEnabled,
   });
   const badgesQuery = useQuery({
     queryKey: [...queryKeys.employeeTrainings, 'badges', badgePage],
     queryFn: () => api.list<Video>(
       `/api/videos?status=completed&badge=awarded&page=${badgePage}&pageSize=12&sort=completed_at&order=desc`,
     ),
+    enabled: educationEnabled,
     placeholderData: (previous) => previous,
   });
   const profile = profileQuery.data ?? null;
@@ -119,8 +123,8 @@ export const PersonalInfo = () => {
             {message}
           </div>
         )}
-        <ProfileSummary summary={summaryQuery.data} loading={summaryQuery.isPending} error={summaryQuery.isError} employeeId={user?.employee_id} onRetry={() => void summaryQuery.refetch()} />
-        <BadgeCollection data={badgesQuery.data} loading={badgesQuery.isPending} error={badgesQuery.isError} onRetry={() => void badgesQuery.refetch()} onPageChange={setBadgePage} onSelect={setCertificate} />
+        {educationEnabled && <ProfileSummary summary={summaryQuery.data} loading={summaryQuery.isPending} error={summaryQuery.isError} employeeId={user?.employee_id} onRetry={() => void summaryQuery.refetch()} />}
+        {educationEnabled && <BadgeCollection data={badgesQuery.data} loading={badgesQuery.isPending} error={badgesQuery.isError} onRetry={() => void badgesQuery.refetch()} onPageChange={setBadgePage} onSelect={setCertificate} />}
         {profileQuery.isPending && <LoadingIndicator label="Profil bilgileri yükleniyor" />}
         {profileQuery.isError && <AsyncState kind="error" title="Profil bilgileri alınamadı" message={profileQuery.error.message} onRetry={() => void profileQuery.refetch()} />}
         {profile && (

@@ -173,6 +173,7 @@
 
 @media (min-width: 769px) {
   .home-summary--compact { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .home-summary--single { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 768px) {
   .home-summary--compact > .home-summary-card { grid-column: 1 / -1; }
@@ -494,4 +495,13 @@
   .home-summary-icon { width: 24px; height: 24px; top: 14px; right: 12px; }
   .home-summary-detail { font-size: 12px; }
   .home-quick-link > span { font-size: 12px; }
+}
+
+/* Kapatılan modüllerden kalan kartlar satırı doldurur. */
+.home-feed-grid > :only-child,
+.home-details-grid > :only-child { grid-column: 1 / -1; }
+
+@media (min-width: 769px) {
+  .home-details-grid:has(> :nth-child(2):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .home-details-grid:has(> :nth-child(2):last-child) > * { grid-column: auto; }
 }

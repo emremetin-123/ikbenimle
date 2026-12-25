@@ -169,7 +169,7 @@ aynı kökü kullanır; bunlar doğrudan sunucu köküne yapılan istekler deği
 | `/api/notifications` | Push aboneliği ve test | Oturum |
 | `/api/notifications/admin` | Rutin ve teknik ayarlar | `manage_notifications` |
 | `/api/chatbot` | Chatbot ayarı ve soru | Oturum, AI rate limit |
-| `/api/admin/module-settings` | Şirket genelinde kapalı modüller (`disabled_modules`: `leave`, `payroll`); GET ve PUT | `admin` rolü |
+| `/api/admin/module-settings` | Şirket genelinde kapalı modüller (`disabled_modules`; geçerli adlar `moduleSettingsService.js` içindedir); GET ve PUT | `admin` rolü |
 | `/api/admin/ai-settings` | AI model/özellik ayarı | `manage_ai_settings` |
 | `/api/admin/integrations*` | ERP bağlantısı, anahtar, kuyruk ve audit yönetimi | `manage_integrations` |
 | `/api/integrations/v1` | ERP connector makine API'si | Scoped opaque API key |

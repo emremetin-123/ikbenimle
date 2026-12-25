@@ -11,7 +11,7 @@ değişiklikler "Yükseltme notu" altında yazılır.
   güncelleme ve `ops/restore.sh` ile canlı geri yükleme
 - Yerel disk veya NAS'a günlük şifreli yedek; S3 isteğe bağlı
 - Alan adı, sertifika türü ve hava durumu şehri ayarları
-- İzin Talebi ve Bordro modüllerini şirket genelinde kapatma
+- Modülleri şirket genelinde açıp kapatma (Sistem → Modüller)
 - Kullanıcının parolasını değiştirmesi; yöneticinin verdiği parolanın ilk girişte
   zorunlu değişimi
 

@@ -1,4 +1,5 @@
 const { getSettings, setSetting } = require('./appSettingsService');
+const { isModuleDisabled } = require('../modules/settings/moduleSettingsService');
 
 const EVENT_TEMPLATES = [
     {
@@ -27,6 +28,7 @@ const EVENT_TEMPLATES = [
     },
     {
         key: 'birthday_today',
+        module: 'directory',
         group: 'Genel',
         label: 'Bugün Doğanlar',
         description: 'Doğum günü bugün olan aktif çalışanlar varsa tüm bildirim abonelerine gönderilir.',
@@ -39,6 +41,7 @@ const EVENT_TEMPLATES = [
     },
     {
         key: 'announcement_created',
+        module: 'announcements',
         group: 'Duyurular ve Haberler',
         label: 'Yeni Duyuru Yayınlandı',
         description: 'Yeni duyuru yayınlandığında hedef kitleye gönderilir.',
@@ -50,6 +53,7 @@ const EVENT_TEMPLATES = [
     },
     {
         key: 'training_assigned',
+        module: 'education',
         group: 'Eğitim',
         label: 'Eğitim Atandı',
         description: 'Çalışana yeni eğitim atandığında gönderilir.',
@@ -61,6 +65,7 @@ const EVENT_TEMPLATES = [
     },
     {
         key: 'polyvalence_period_opened',
+        module: 'polyvalence',
         group: 'Polivalans',
         label: 'Polivalans Değerlendirmesi Açıldı',
         description: 'Amire yeni polivalans değerlendirme görevi açıldığında gönderilir.',
@@ -72,6 +77,7 @@ const EVENT_TEMPLATES = [
     },
     {
         key: 'polyvalence_due_reminder',
+        module: 'polyvalence',
         group: 'Polivalans',
         label: 'Polivalans Hatırlatma',
         description: 'Açık polivalans görevlerinde son tarihe göre hatırlatma gönderilir.',
@@ -83,6 +89,7 @@ const EVENT_TEMPLATES = [
     },
     {
         key: 'mood_daily',
+        module: 'mood',
         group: 'Rutinler',
         label: 'Günlük Duygu Durumu',
         description: 'Günlük duygu durumu hatırlatıcısının metin ve saat ayarlarını yönetir.',
@@ -166,6 +173,7 @@ const renderTemplate = (text, variables = {}) => (
 
 const buildPayload = async (db, templateKey, variables = {}, overrides = {}) => {
     const template = await getTemplate(db, templateKey);
+    if (template.module && await isModuleDisabled(db, template.module)) return { enabled: false, template };
     if (!template.enabled && !overrides.force) return { enabled: false, template };
 
     return {

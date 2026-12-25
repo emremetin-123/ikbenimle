@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { BrowserRouter as Router, Navigate, useLocation, useParams, useNavigate } from './router';
 import { AuthProvider, useAuth } from './AuthContext';
+import { isPageEnabled } from './modules';
 import { Login } from './Login';
 import { PasswordChangeRequired } from './PasswordChangeRequired';
 import { DashboardLayout } from './layouts/DashboardLayout';
@@ -29,6 +30,8 @@ const RouteLoading = () => <LoadingIndicator label="Sayfa yükleniyor" />;
 const VideoPlayerWrapper = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { user } = useAuth();
+  if (!isPageEnabled(user, '/employee/egitimler')) return <Navigate to="/employee/anasayfa" replace />;
   return <VideoPlayer videoId={Number(id)} onBack={() => navigate('/employee/egitimler')} />;
 };
 
@@ -90,7 +93,7 @@ const EmployeeRoutes = () => {
   let page = routes[pathname];
   if (/^\/employee\/kariyer\/[^/]+\/?$/.test(pathname)) page = <JobDetail />;
   if (/^\/employee\/moduller\/[^/]+\/?$/.test(pathname)) page = <AdminModuleWrapper />;
-  if (pathname === '/employee/izinler' && user?.disabled_modules?.includes('leave')) page = undefined;
+  if (!isPageEnabled(user, pathname)) page = undefined;
   if (!page) return <Navigate to="/employee/anasayfa" replace />;
 
   return (

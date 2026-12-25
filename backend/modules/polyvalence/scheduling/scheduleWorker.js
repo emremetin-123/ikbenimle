@@ -12,6 +12,7 @@ const {
 } = require('../polyvalenceContextService');
 const { createMembershipService } = require('../memberships/membershipService');
 const { createPeriodRepository } = require('../periods/periodRepository');
+const { isModuleDisabled } = require('../../settings/moduleSettingsService');
 const { createPeriodService } = require('../periods/periodService');
 
 const createScheduleWorker = (db) => {
@@ -87,6 +88,7 @@ const startPolyvalenceScheduleWorker = (db) => {
         if (running) return;
         running = true;
         try {
+            if (await isModuleDisabled(db, 'polyvalence')) return;
             if (!(await acquireLease(db, ownerId))) return;
             const result = await runDueSchedules();
             if (result.errors.length) {

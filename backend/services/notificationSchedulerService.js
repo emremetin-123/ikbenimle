@@ -1,6 +1,7 @@
 const crypto = require('node:crypto');
 const { getSettings, setSetting } = require('./appSettingsService');
 const { getTemplate } = require('./notificationTemplateService');
+const { isModuleDisabled } = require('../modules/settings/moduleSettingsService');
 const pushDelivery = require('./pushDeliveryService');
 const { sendDailyContentIfDue } = require('./dailyContentService');
 
@@ -170,6 +171,9 @@ const sendDueNotificationRoutines = async (db) => {
 };
 
 const sendDuePolyvalenceReminders = async (db) => {
+    if (await isModuleDisabled(db, 'polyvalence')) {
+        return { skipped: true, reason: 'Polyvalence module is disabled', results: [] };
+    }
     if (!(await pushDelivery.isConfigured(db))) {
         return { skipped: true, reason: 'VAPID keys are not configured', results: [] };
     }

@@ -140,7 +140,24 @@ export interface SessionPolicy {
   absolute_expires_at?: string | null;
 }
 
-export type OptionalModule = 'leave' | 'payroll';
+export type OptionalModule =
+  | 'leave'
+  | 'payroll'
+  | 'document_requests'
+  | 'education'
+  | 'announcements'
+  | 'news'
+  | 'feedback'
+  | 'surveys'
+  | 'mood'
+  | 'careers'
+  | 'knowledge'
+  | 'meals'
+  | 'service_routes'
+  | 'polyvalence'
+  | 'directory'
+  | 'reminders'
+  | 'weather';
 
 export interface AuthUser {
   id: number;

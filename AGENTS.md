@@ -26,6 +26,9 @@ Yalnız gerektiğinde:
 - `performance/`: k6 yük testi
 - `.github/workflows/`: CI/CD ve operasyon kontrolleri
 - `docs/`: mimari ve operasyon dokümantasyonu
+- `.claude/skills/`: arayüz işlerinde kullanılan üçüncü taraf tasarım rehberleri
+  (`ui-ux-pro-max`, `design-taste-frontend`). Yeni ekran veya görünüm değişikliğinde
+  okunur; mevcut tasarım ve bu dosyadaki kurallar önceliklidir.
 
 ## Değişmez Kurallar
 

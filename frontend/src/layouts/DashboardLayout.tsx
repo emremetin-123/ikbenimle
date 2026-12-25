@@ -7,6 +7,7 @@ import { MobileHeader } from '../components/MobileHeader';
 import { PortalChatbot } from '../components/PortalChatbot';
 import { ProfileAvatarImage } from '../components/ProfileAvatarImage';
 import { queryKeys } from '../queryClient';
+import { isModuleEnabled, isPageEnabled } from '../modules';
 import { api } from '../services/api';
 import {
     BookOpen, UserCircle, FileText, Megaphone,
@@ -41,7 +42,7 @@ export const DashboardLayout = ({ children }: { children: React.ReactNode }) => 
     const polyvalenceTasksQuery = useQuery({
         queryKey: queryKeys.employeePolyvalenceTasks,
         queryFn: () => api.get<{ has_tasks: boolean }>('/api/polyvalence/my-tasks/summary'),
-        enabled: Boolean(user?.id),
+        enabled: Boolean(user?.id) && isModuleEnabled(user, 'polyvalence'),
         refetchInterval: 60_000,
         refetchOnWindowFocus: true,
     });
@@ -65,7 +66,7 @@ export const DashboardLayout = ({ children }: { children: React.ReactNode }) => 
             icon: <UserCircle size={18} />,
             items: [
                 { to: '/employee/kisisel-bilgiler', icon: <UserCircle size={18} />, label: 'Profilim', show: true },
-                { to: '/employee/izinler', icon: <CalendarCheck size={18} />, label: 'İzinlerim', show: !user?.disabled_modules?.includes('leave') }
+                { to: '/employee/izinler', icon: <CalendarCheck size={18} />, label: 'İzinlerim', show: true }
             ]
         },
         {
@@ -161,7 +162,7 @@ export const DashboardLayout = ({ children }: { children: React.ReactNode }) => 
     ];
 
     const visibleGroups = sidebarGroups
-        .map(group => ({ ...group, items: group.items.filter(item => item.show) }))
+        .map(group => ({ ...group, items: group.items.filter(item => item.show && isPageEnabled(user, item.to)) }))
         .filter(group => group.items.length > 0);
     const sidebarItems = sidebarGroups.flatMap(group => group.items);
     const activeItem = sidebarItems.find(item => isItemActive(item.to))

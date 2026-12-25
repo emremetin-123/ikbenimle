@@ -223,11 +223,21 @@ ayrıntıları için [Veritabanı](database.md) ve [API](api.md) kullanılır.
 
 ## Modül Kapatma
 
-- Sistem yöneticisi İzin Talebi ve Bordro modüllerini **Sistem → Modüller**
-  ekranından şirket genelinde kapatabilir. Varsayılan olarak ikisi de açıktır.
-- Kapalı modül yöneticiler dahil herkes için menüden kalkar; API istekleri
-  403 `MODULE_DISABLED` alır. Kayıtlar silinmez.
-- Bordro kapatılınca belge talepleri açık kalır.
+- Sistem yöneticisi modülleri **Sistem → Modüller** ekranından şirket genelinde
+  açıp kapatır. Varsayılan olarak hepsi açıktır. Liste
+  `backend/modules/settings/moduleSettingsService.js` ve `frontend/src/modules.ts`
+  dosyalarındadır; yeni modül ikisine de eklenir.
+- Profil, Kullanıcılar, Bildirimler, AI Ayarları, Entegrasyonlar ve Log Kayıtları
+  sistem ekranlarıdır, kapatılmaz. Portal asistanı AI Ayarları'ndan kapatılır.
+- Kapalı modül yöneticiler dahil herkes için menüden, ana sayfadan ve profilden
+  kalkar; API istekleri 403 `MODULE_DISABLED` alır. Kayıtlar silinmez.
+- Kapalı modülün şablonlu bildirimleri gönderilmez, polivalans dönemleri
+  otomatik açılmaz ve portal asistanı o modülün verisini kullanmaz.
+  Yöneticinin yazdığı bildirim rutinleri ve elle gönderimler etkilenmez.
+- Bordro ve Belge Talepleri ayrı kapatılır; ikisi de kapalıysa Belgelerim kalkar.
+- Eğitim kapalıyken süre dolumu işlemeye devam eder ve verilmiş sertifikaların
+  herkese açık doğrulama adresi çalışır.
+- Değişiklik diğer süreçlere (worker dahil) en geç 30 saniyede yansır.
 - Kapatma, ERP'nin makine API'sini (`/api/integrations/v1`) ve önceden bilinen
   dosya adresini kapatmaz; dosyada sahiplik denetimi sürer. ERP aktarımı ayrıca durdurulur.
 - İzin talebi onayı ERP'de yapılır. Portalda onay ekranı yoktur ve ERP kararı

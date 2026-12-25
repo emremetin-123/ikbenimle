@@ -1,10 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 import { CalendarDays, Home as HomeIcon } from 'lucide-react';
 import { useAuth } from '../AuthContext';
+import { isModuleEnabled } from '../modules';
 import { NavLink } from '../router';
 import { api } from '../services/api';
 import { queryKeys } from '../queryClient';
-import type { Announcement, CompanyNews, DirectoryEntry } from '../types';
+import type { Announcement, CompanyNews, DirectoryEntry, OptionalModule } from '../types';
 import { ModulePageHeader } from '../components/ModulePageHeader';
 import { NotificationPermissionCard } from '../components/NotificationPermissionCard';
 import { ProfileAvatarImage } from '../components/ProfileAvatarImage';
@@ -23,17 +24,21 @@ import '../styles/module-home-reminders.css';
 export const Home = () => {
     const { user } = useAuth();
     const today = new Date();
+    const enabled = (id: OptionalModule) => isModuleEnabled(user, id);
     const news = useQuery({
         queryKey: [...queryKeys.employeeNews, 'home'],
         queryFn: () => api.list<CompanyNews>('/api/news/home-preview'),
+        enabled: enabled('news'),
     });
     const announcements = useQuery({
         queryKey: [...queryKeys.employeeAnnouncements, 'home'],
         queryFn: () => api.list<Announcement>('/api/announcements/home-preview'),
+        enabled: enabled('announcements'),
     });
     const birthdays = useQuery({
         queryKey: queryKeys.employeeBirthdaysToday,
         queryFn: () => api.list<DirectoryEntry>('/api/directory/birthdays/today?page=1&pageSize=20'),
+        enabled: enabled('directory'),
     });
 
     return (
@@ -67,31 +72,31 @@ export const Home = () => {
                             loading="eager"
                         />
                     </NavLink>
-                    <WeatherStrip />
+                    {enabled('weather') && <WeatherStrip />}
                 </section>
 
                 <HomeSummary />
-                <MoodCheckCard />
+                {enabled('mood') && <MoodCheckCard />}
                 <HomeQuickActions />
 
-                <div className="home-feed-grid">
-                    <NewsSlider news={news.data?.items ?? []} loading={news.isPending} error={news.isError} />
-                    <HomeAnnouncements
+                {(enabled('news') || enabled('announcements')) && <div className="home-feed-grid">
+                    {enabled('news') && <NewsSlider news={news.data?.items ?? []} loading={news.isPending} error={news.isError} />}
+                    {enabled('announcements') && <HomeAnnouncements
                         items={announcements.data?.items ?? []}
                         loading={announcements.isPending}
                         error={announcements.isError}
-                    />
-                </div>
+                    />}
+                </div>}
 
-                <div className="home-details-grid">
-                    <HomeMealCard />
-                    <HomeBirthdays
+                {(enabled('meals') || enabled('directory') || enabled('reminders')) && <div className="home-details-grid">
+                    {enabled('meals') && <HomeMealCard />}
+                    {enabled('directory') && <HomeBirthdays
                         items={birthdays.data?.items ?? []}
                         loading={birthdays.isPending}
                         error={birthdays.isError}
-                    />
-                    <ReminderWidget />
-                </div>
+                    />}
+                    {enabled('reminders') && <ReminderWidget />}
+                </div>}
 
                 <NotificationPermissionCard />
             </div>

@@ -7,6 +7,7 @@ import { ExportExcelButton } from './components/ExportExcelButton';
 import { PaginationControls } from './components/PaginationControls';
 import { Edit3, FileText, Plus, Settings, Upload } from 'lucide-react';
 import { useAuth } from './AuthContext';
+import { isModuleEnabled } from './modules';
 import { api } from './services/api';
 import { queryKeys } from './queryClient';
 import { useAppFeedback } from './components/AppFeedback';
@@ -21,7 +22,8 @@ const requestStatuses: DocumentRequestStatus[] = ['Beklemede', 'Hazırlanıyor',
 
 export const AdminDocuments = () => {
     const { user } = useAuth();
-    const payrollEnabled = !user?.disabled_modules?.includes('payroll');
+    const payrollEnabled = isModuleEnabled(user, 'payroll');
+    const requestsEnabled = isModuleEnabled(user, 'document_requests');
     const feedback = useAppFeedback();
     const queryClient = useQueryClient();
     const [page, setPage] = useState(1);
@@ -32,7 +34,7 @@ export const AdminDocuments = () => {
     const [userPage, setUserPage] = useState(1);
     const [file, setFile] = useState<File | null>(null);
     const [status, setStatus] = useState('');
-    const [activeTab, setActiveTab] = useState<AdminDocTab>('requests');
+    const [activeTab, setActiveTab] = useState<AdminDocTab>(requestsEnabled ? 'requests' : 'payroll');
     const [selectedRequest, setSelectedRequest] = useState<DocumentRequest | null>(null);
     const [requestStatus, setRequestStatus] = useState<DocumentRequestStatus>('Beklemede');
     const [hrNote, setHrNote] = useState('');
@@ -67,6 +69,7 @@ export const AdminDocuments = () => {
             params.set('pageSize', '25');
             return api.list<DocumentRequest>(`/api/admin/document-requests?${params.toString()}`);
         },
+        enabled: requestsEnabled,
         placeholderData: previous => previous,
     });
     const usersQuery = useQuery({
@@ -83,6 +86,7 @@ export const AdminDocuments = () => {
     const typesQuery = useQuery({
         queryKey: queryKeys.adminDocumentTypes,
         queryFn: () => api.get<DocumentRequestType[]>('/api/admin/document-request-types'),
+        enabled: requestsEnabled,
         staleTime: 5 * 60_000,
     });
     const requests = requestsQuery.data?.items || [];
@@ -231,14 +235,14 @@ export const AdminDocuments = () => {
     };
 
     const tabs: { key: AdminDocTab; label: string; icon: React.ReactNode }[] = [
-        { key: 'requests', label: 'Belge Talepleri', icon: <FileText size={18} /> },
+        ...(requestsEnabled ? [{ key: 'requests' as const, label: 'Belge Talepleri', icon: <FileText size={18} /> }] : []),
         ...(payrollEnabled ? [{ key: 'payroll' as const, label: 'Bordro Yükleme', icon: <Upload size={18} /> }] : []),
-        { key: 'types', label: 'Belge Türleri', icon: <Settings size={18} /> }
+        ...(requestsEnabled ? [{ key: 'types' as const, label: 'Belge Türleri', icon: <Settings size={18} /> }] : [])
     ];
 
     return (
         <div className="admin-documents-page">
-            <ModulePageHeader title="Belge İşlemleri" description={`${payrollEnabled ? 'Bordro yükleyin, ç' : 'Ç'}alışan belge taleplerini karşılayın ve talep formlarını yönetin.`} icon={<FileText />} />
+            <ModulePageHeader title="Belge İşlemleri" description={!requestsEnabled ? 'Çalışan bordrolarını yükleyin.' : `${payrollEnabled ? 'Bordro yükleyin, ç' : 'Ç'}alışan belge taleplerini karşılayın ve talep formlarını yönetin.`} icon={<FileText />} />
 
             <div className="document-tab-bar">
                 {tabs.map(tab => (

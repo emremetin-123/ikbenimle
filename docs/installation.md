@@ -50,7 +50,8 @@ mevcut ayarlarla kaldığı yerden devam eder. Soru sormadan kurmak için
    Seçenekler [Yedekleme](../ops/backup/README.md) belgesindedir.
 3. `docker compose ps` ile servisleri kontrol edin. `backup-scheduler` ilk
    yedeği kurulumdan hemen sonra alır.
-4. ERP bağlantınız yoksa **Sistem → Modüller** ekranından İzin Talebi'ni kapatın;
+4. **Sistem → Modüller** ekranından kullanmayacağınız modülleri kapatın. ERP
+   bağlantınız yoksa İzin Talebi'ni kapatın;
    portalda izin onay ekranı yoktur.
 5. Gerçek kişisel veri girmeden önce
    [Üretim veri koruma kontrolü](data-protection-checklist.md) listesini tamamlayın.

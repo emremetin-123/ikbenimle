@@ -1,6 +1,7 @@
 .employee-sidebar-nav,
 .dashboard-layout--personal,
 .training-admin-page,
+.module-settings-page,
 .leave-requests-page,
 .home-news-modal,
 .meal-rating-modal {
@@ -10,6 +11,7 @@
 /* Shared palette for employee pages and their dialogs. */
 .dashboard-layout--personal,
 .training-admin-page,
+.module-settings-page,
 .leave-requests-page,
 .home-news-modal,
 .meal-rating-modal {

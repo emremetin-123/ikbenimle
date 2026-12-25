@@ -15,6 +15,7 @@ const expectedImports = [
   './styles/module-password.css',
   './styles/module-notifications.css',
   './styles/module-ai-settings.css',
+  './styles/module-settings.css',
   './styles/module-integrations.css',
   './styles/module-announcements.css',
   './styles/module-documents.css',

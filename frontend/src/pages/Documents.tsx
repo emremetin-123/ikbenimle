@@ -5,6 +5,7 @@ import { API_BASE } from '../config';
 import type { DocumentItem, DocumentRequest, DocumentRequestType } from '../types';
 import { ClipboardList, Download, FileText, Plus, Send } from 'lucide-react';
 import { useAuth } from '../AuthContext';
+import { isModuleEnabled } from '../modules';
 import { api } from '../services/api';
 import { queryKeys } from '../queryClient';
 import { PaginationControls } from '../components/PaginationControls';
@@ -23,7 +24,8 @@ export const Documents = () => {
     const queryClient = useQueryClient();
     const feedback = useAppFeedback();
     const { user } = useAuth();
-    const payrollEnabled = !user?.disabled_modules?.includes('payroll');
+    const payrollEnabled = isModuleEnabled(user, 'payroll');
+    const requestsEnabled = isModuleEnabled(user, 'document_requests');
     const [selectedTab, setActiveTab] = useState<TabKey>('payrolls');
     const activeTab = selectedTab === 'payrolls' && !payrollEnabled ? 'requests' : selectedTab;
     const [selectedTypeId, setSelectedTypeId] = useState('');
@@ -41,13 +43,15 @@ export const Documents = () => {
     });
     const typesQuery = useQuery({
         queryKey: queryKeys.employeeDocumentTypes,
-        queryFn: () => api.get<DocumentRequestType[]>('/api/document-request-types')
+        queryFn: () => api.get<DocumentRequestType[]>('/api/document-request-types'),
+        enabled: requestsEnabled
     });
     const requestsQuery = useQuery({
         queryKey: [...queryKeys.employeeDocumentRequests, requestPage],
         queryFn: () => api.list<DocumentRequest>(
             `/api/document-requests?page=${requestPage}&pageSize=10&sort=created_at&order=desc`
         ),
+        enabled: requestsEnabled,
         placeholderData: previous => previous
     });
     const documents = documentsQuery.data?.items || [];
@@ -100,12 +104,12 @@ export const Documents = () => {
 
     const tabs: { key: TabKey; label: string; icon: React.ReactNode }[] = [
         ...(payrollEnabled ? [{ key: 'payrolls' as const, label: 'Bordrolarım', icon: <FileText size={18} /> }] : []),
-        { key: 'requests', label: 'Taleplerim', icon: <ClipboardList size={18} /> }
+        ...(requestsEnabled ? [{ key: 'requests' as const, label: 'Taleplerim', icon: <ClipboardList size={18} /> }] : [])
     ];
 
     return (
         <div className="documents-page">
-            <ModulePageHeader title="Belgelerim" description={payrollEnabled ? 'Bordrolarınızı görüntüleyin, ihtiyaç duyduğunuz şirket belgelerini talep edin.' : 'İhtiyaç duyduğunuz şirket belgelerini talep edin.'} icon={<FileText />} actions={<button type="button" className="btn-secondary" onClick={() => setActiveTab('new-request')} aria-pressed={activeTab === 'new-request'}><Plus size={18} /> Belge Talep Et</button>} />
+            <ModulePageHeader title="Belgelerim" description={!requestsEnabled ? 'Bordrolarınızı görüntüleyin.' : payrollEnabled ? 'Bordrolarınızı görüntüleyin, ihtiyaç duyduğunuz şirket belgelerini talep edin.' : 'İhtiyaç duyduğunuz şirket belgelerini talep edin.'} icon={<FileText />} actions={requestsEnabled && <button type="button" className="btn-secondary" onClick={() => setActiveTab('new-request')} aria-pressed={activeTab === 'new-request'}><Plus size={18} /> Belge Talep Et</button>} />
 
             <div className="document-tab-bar documents-page-tabs">
                 {tabs.map(tab => (

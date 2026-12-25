@@ -19,6 +19,7 @@ const mapRows = (rows, mapper) => (Array.isArray(rows) ? rows.slice(0, MAX_ITEMS
 
 async function buildChatbotContext(db, user) {
     const disabledModules = await getDisabledModules(db);
+    const enabledRows = (moduleName, rows) => (disabledModules.includes(moduleName) ? [] : rows);
     const [
         profile,
         trainings,
@@ -93,7 +94,7 @@ async function buildChatbotContext(db, user) {
 
     return {
         userProfile: profile || user,
-        trainings: mapRows(trainings, row => ({
+        trainings: mapRows(enabledRows('education', trainings), row => ({
             title: row.title,
             category: row.category,
             trainer: row.trainer_name,
@@ -107,11 +108,11 @@ async function buildChatbotContext(db, user) {
             certificate_reference: row.reference_id,
             confirmed_at: row.confirmed_at
         })),
-        documents: mapRows(disabledModules.includes('payroll') ? [] : documents, row => ({
+        documents: mapRows(enabledRows('payroll', documents), row => ({
             title: row.title,
             upload_date: row.upload_date
         })),
-        leaveRequests: mapRows(disabledModules.includes('leave') ? [] : leaveRequests, row => ({
+        leaveRequests: mapRows(enabledRows('leave', leaveRequests), row => ({
             leave_type: row.leave_type,
             start_datetime: row.start_datetime,
             end_datetime: row.end_datetime,
@@ -121,7 +122,7 @@ async function buildChatbotContext(db, user) {
             status: row.status,
             created_at: row.created_at
         })),
-        feedbacks: mapRows(feedbacks, row => ({
+        feedbacks: mapRows(enabledRows('feedback', feedbacks), row => ({
             type: row.type,
             title: row.title,
             content: limitText(row.content, 360),
@@ -133,24 +134,24 @@ async function buildChatbotContext(db, user) {
             public_response: limitText(row.public_response, 360),
             updated_at: row.updated_at
         })),
-        announcements: mapRows(announcements, row => ({
+        announcements: mapRows(enabledRows('announcements', announcements), row => ({
             title: row.title,
             content: limitText(row.content, 420),
             created_at: row.created_at
         })),
-        companyNews: mapRows(news, row => ({
+        companyNews: mapRows(enabledRows('news', news), row => ({
             title: row.title,
             content: limitText(row.content, 360),
             created_at: row.created_at
         })),
-        knowledgeBase: mapRows(knowledgeItems, row => ({
+        knowledgeBase: mapRows(enabledRows('knowledge', knowledgeItems), row => ({
             category: row.category,
             sub_category: row.sub_category,
             question: row.question,
             answer: limitText(row.answer, 520),
             is_featured: row.is_featured
         })),
-        directory: mapRows(directory, row => ({
+        directory: mapRows(enabledRows('directory', directory), row => ({
             name: row.name,
             department: row.department,
             position: row.position
