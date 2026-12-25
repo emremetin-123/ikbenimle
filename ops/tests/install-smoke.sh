@@ -15,11 +15,15 @@ fi
 
 WORK="$(mktemp -d)"
 DOMAIN=portal.test.local
+# --profile, .env içindeki COMPOSE_PROFILES değerini yok sayar; hepsi yazılır.
+remove_everything() {
+    docker compose --profile '*' down -v --remove-orphans
+}
 cleanup() {
     result=$?
     cd "$WORK/site" 2>/dev/null || exit "$result"
     if [ "$result" -ne 0 ]; then docker compose logs --tail 80 || true; fi
-    docker compose --profile backup --profile restore down -v --remove-orphans >/dev/null 2>&1 || true
+    remove_everything >/dev/null 2>&1 || true
     exit "$result"
 }
 trap cleanup EXIT
@@ -94,7 +98,8 @@ snapshot="$(docker compose --profile restore run --rm -T --no-deps --entrypoint 
 mkdir "$WORK/offsite"
 cp -a backups "$WORK/offsite/backups"
 cp -a secrets/restic_password "$WORK/offsite/"
-docker compose --profile backup --profile restore down -v --remove-orphans
+remove_everything
+test -z "$(docker volume ls -q --filter name=^ikbenimle_)"
 git clean --quiet -xdff
 mkdir secrets
 cp -a "$WORK/offsite/restic_password" secrets/
