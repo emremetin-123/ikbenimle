@@ -10,11 +10,13 @@ kısıtlı secret dosyalarında tutulur. Bu dokümandaki örnekler placeholder'd
 | `NODE_ENV` | Runtime ortamı | `development` |
 | `PORT` | Backend portu | `5000` |
 | `TRUST_PROXY_HOPS` | Express'in güveneceği ara sunucu sayısı, `0`, `1` veya `2` | `1`, production Compose için `2` |
-| `CORS_ORIGINS` | Virgülle ayrılmış origin allowlist | Kodda production ve local fallback var |
+| `CORS_ORIGINS` | Virgülle ayrılmış origin allowlist | Production'da zorunlu; geliştirmede `http://localhost:5173` |
 | `PUBLIC_APP_URL` | Sertifika/link gibi public URL | Production'da zorunlu |
 | `LOG_LEVEL` | Pino seviyesi | `info` |
 | `API_RATE_LIMIT_5M` | IP başına 5 dakikalık API limiti | `30000` |
 | `LOGIN_IP_RATE_LIMIT_15M` | IP başına 15 dakikalık başarısız login limiti ve kalıcı IP kilidinin eşiği | `500` |
+| `WEATHER_CITY` | Ana sayfadaki hava durumu şehri; koordinatı Open-Meteo'dan aranır | `Bursa` |
+| `WEATHER_LATITUDE`, `WEATHER_LONGITUDE` | Opsiyonel sabit koordinat; birlikte verilir | Boş |
 | `SLOW_QUERY_MS` | Yavaş sorgu eşiği | `500` |
 | `INTEGRATION_RATE_LIMIT_PER_MINUTE` | API anahtarı başına makine API limiti | `600` |
 | `INTEGRATION_BALANCE_STALE_HOURS` | İzin bakiyesinin eski sayılacağı süre | `36` |
@@ -43,6 +45,22 @@ kısıtlı secret dosyalarında tutulur. Bu dokümandaki örnekler placeholder'd
 | `MIGRATION_DB_PASSWORD` | Migration hesabı parolası |
 | `ALLOW_DESTRUCTIVE_MIGRATION` | Destructive down için açık onay |
 | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | PostgreSQL container ilk kurulumu |
+
+PostgreSQL container'ı production'da yalnız `secrets/postgres.env` dosyasını okur.
+Bu dosyayı `ops/prepare-env.sh`, `backend/.env` içindeki `POSTGRES_*` satırlarından
+üretir; elle düzenlenmez.
+
+## Kurulum (kök `.env`)
+
+`install.sh` tarafından yazılır ve production Compose tarafından okunur.
+
+| Değişken | Amaç |
+| --- | --- |
+| `SITE_ADDRESS` | Caddy alan adı; birden fazlası virgülle ayrılır. Zorunlu |
+| `SITE_TLS` | Boşsa Let's Encrypt; `tls internal` veya `tls /certs/fullchain.pem /certs/privkey.pem` |
+| `BACKUP_DIR` | Yerel yedek deposunun sunucudaki dizini, varsayılan `./backups` |
+| `IMAGE_TAG` | Çalışan sürüm; `install.sh` ve `update.sh` yönetir |
+| `COMPOSE_FILE`, `COMPOSE_PROFILES` | `docker compose` komutunun production tanımını ve günlük yedeği seçmesi |
 
 ## Oturum ve başlangıç verisi
 
@@ -119,17 +137,18 @@ görünür.
 
 | Değişken | Amaç |
 | --- | --- |
-| `RESTIC_REPOSITORY` | S3 uyumlu Restic repository |
+| `RESTIC_REPOSITORY` | `/backups` (yerel `BACKUP_DIR`) veya `s3:` ile başlayan Restic deposu |
 | `RESTIC_PASSWORD_FILE` | Container içi parola dosyası |
-| `AWS_ACCESS_KEY_ID` | S3 erişim kimliği |
-| `AWS_SECRET_ACCESS_KEY` | S3 secret |
-| `S3_ENDPOINT` | S3 uyumlu servis adresi |
+| `AWS_ACCESS_KEY_ID` | S3 erişim kimliği; yalnız `s3:` deposunda zorunlu |
+| `AWS_SECRET_ACCESS_KEY` | S3 secret; yalnız `s3:` deposunda zorunlu |
+| `S3_ENDPOINT` | S3 uyumlu servis adresi; yalnız `s3:` deposunda zorunlu |
 | `DB_TYPE` | `postgres` veya test amaçlı `sqlite` backup modu |
 | `BACKUP_DB_USER` | Yalnız export/backup DB hesabı |
 | `BACKUP_DB_PASSWORD` | Backup DB parolası |
 | `DB_SERVER`, `DB_PORT`, `DB_NAME` | Yedeklenecek PostgreSQL hedefi |
 | `SQLITE_FILENAME` | SQLite backup dosyası |
-| `BACKUP_HEALTHCHECK_URL` | Zorunlu başarı/hata webhook'u |
+| `BACKUP_HEALTHCHECK_URL` | Opsiyonel başlangıç/başarı/hata webhook'u |
+| `BACKUP_TIME` | `backup-scheduler` için günlük saat, varsayılan `02:30` |
 | `BACKUP_HOST` | Snapshot host etiketi |
 | `RESTIC_CHECK_SUBSET` | Günlük okunacak veri alt kümesi |
 

@@ -1,7 +1,10 @@
 #!/bin/sh
 set -eu
 
-required_vars="RESTIC_REPOSITORY RESTIC_PASSWORD_FILE AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY S3_ENDPOINT DB_TYPE"
+required_vars="RESTIC_REPOSITORY RESTIC_PASSWORD_FILE DB_TYPE"
+case "${RESTIC_REPOSITORY:-}" in
+    s3:*) required_vars="$required_vars AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY S3_ENDPOINT" ;;
+esac
 for name in $required_vars; do
     eval "value=\${$name:-}"
     if [ -z "$value" ]; then
@@ -42,7 +45,7 @@ elif [ "$(readlink -m "$RESTORE_SQLITE_PATH")" = "$(readlink -m "$SQLITE_FILENAM
     exit 2
 fi
 
-export AWS_ENDPOINT_URL="$S3_ENDPOINT"
+[ -z "${S3_ENDPOINT:-}" ] || export AWS_ENDPOINT_URL="$S3_ENDPOINT"
 RESTORE_DIR="/work/restore"
 rm -rf "$RESTORE_DIR"
 mkdir -p "$RESTORE_DIR"
@@ -93,6 +96,12 @@ if [ -s "$MANIFEST_PATH" ] && [ -d "$RESTORE_DIR/uploads" ]; then
         cd "$RESTORE_DIR/uploads"
         sha256sum -c "$MANIFEST_PATH"
     )
+fi
+
+# Yalnız canlı geri yükleme akışı bu dizini bağlar. Mevcut dosyalar silinmez.
+if [ -n "${RESTORE_UPLOADS_DIR:-}" ] && [ -d "$RESTORE_DIR/uploads" ]; then
+    cp -a "$RESTORE_DIR/uploads/." "$RESTORE_UPLOADS_DIR/"
+    rm -rf "$RESTORE_DIR"
 fi
 
 echo "Restore completed into non-production target: ${RESTORE_DB_NAME:-$RESTORE_SQLITE_PATH}"

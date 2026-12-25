@@ -42,8 +42,22 @@ ses düzeyi ayarlandı. Ses efektleri [Kenney](https://kenney.nl/) arşivinden.
   beceri hedefleri belirleyebilir, dönemsel değerlendirme yapabilir ve sonuçları
   raporlayabilir. Bu süreç Polivalans modülünde yürütülür.
 
-Projeyi denemek için [Docker ile ilk kurulum adımlarını](#ilk-kurulum-docker-ile-çalıştırma)
-izleyebilirsiniz.
+## Şirketinize kurun
+
+Docker kurulu bir Linux sunucusunda:
+
+```sh
+git clone https://github.com/emremetin-123/ikbenimle.git
+cd ikbenimle
+./install.sh
+```
+
+Betik alan adınızı ve ilk yöneticiyi sorar; parolaları, HTTPS'i ve günlük şifreli
+yedeği kendisi hazırlar. Gereksinimler, güncelleme ve yedekten dönme
+[Kurulum Rehberi](docs/installation.md) içindedir.
+
+Yalnız kendi bilgisayarınızda denemek için
+[yerel deneme adımlarını](#ilk-kurulum-docker-ile-çalıştırma) izleyin.
 
 ## Teknik yapı
 
@@ -52,14 +66,15 @@ izleyebilirsiniz.
 - PostgreSQL 17 üretim adaptörü ve izole otomatik testler için SQLite adaptörü
 - Docker Compose, Caddy ve Nginx tabanlı dağıtım yapısı
 - Test, güvenlik taraması, image üretimi ve VPS dağıtımı için GitHub Actions iş akışları
-- Restic ve S3 uyumlu depolama ile şifreli uygulama yedekleri
+- Restic ile yerel disk, NAS veya S3 uyumlu depoya şifreli yedekler
 
 ## İlk Kurulum: Docker ile Çalıştırma
 
 Projeyi bilgisayarınızda denemek için bu akışı izleyin. Git ve Docker Compose
 v2 gerekir. Windows/macOS'ta Docker Desktop kurulu ve çalışır durumda olmalıdır;
 Windows'ta Linux container modu kullanılmalıdır. Node.js veya PostgreSQL'i
-ayrıca kurmanız gerekmez. 80 ve 443 portları boş olmalıdır.
+ayrıca kurmanız gerekmez. 80 portu boş olmalıdır. Bu kurulum canlı kullanım için
+değildir; şirket sunucusunda yukarıdaki `install.sh` kullanılır.
 
 ### 1. Projeyi indirin
 
@@ -148,7 +163,7 @@ tekrar çalıştırmak mevcut kullanıcıların parolasını değiştirmez.
 ### Kurulumda takılırsanız
 
 - Docker'a bağlanılamıyorsa Docker Desktop/Engine'in çalıştığını kontrol edin.
-- 80/443 portu kullanımda hatası varsa bu portları kullanan diğer servisi durdurun.
+- 80 portu kullanımda hatası varsa bu portu kullanan diğer servisi durdurun.
 - Servis durumları için `docker compose ps -a`, hata ayrıntısı için
   `docker compose logs --tail 100 migration backend` çalıştırın.
 - Giriş olmuyorsa seed komutunun başarılı olduğunu ve yukarıdaki sicil/parola
@@ -179,7 +194,9 @@ npm run check:bundle
 
 - Tüm belgeler ve okuma sırası: [Doküman Haritası](docs/README.md)
 - Kod yapısı: [Mimari](docs/architecture.md)
-- Canlı sunucuya kurulum: [Dağıtım](docs/deployment.md)
+- Şirket sunucusuna kurulum: [Kurulum Rehberi](docs/installation.md)
+- GitHub Actions ile dağıtım: [Dağıtım](docs/deployment.md)
+- Sürüm notları: [CHANGELOG](CHANGELOG.md), açık bildirme: [SECURITY](SECURITY.md)
 - Ayarların açıklamaları: [Ortam Değişkenleri](docs/environment-variables.md)
 - Test komutlarının kapsamı: [Test](docs/testing.md)
 

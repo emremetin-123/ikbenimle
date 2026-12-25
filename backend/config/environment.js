@@ -1,5 +1,11 @@
 const { z } = require('zod');
 
+// Boş bırakılan .env satırı tanımsız sayılır; 0 koordinatına dönüşmez.
+const optionalCoordinate = limit => z.preprocess(
+    value => (value === '' ? undefined : value),
+    z.coerce.number().min(-limit).max(limit).optional()
+);
+
 const environmentSchema = z.object({
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
     PORT: z.coerce.number().int().min(1).max(65535).default(5000),
@@ -23,6 +29,9 @@ const environmentSchema = z.object({
     METRICS_TOKEN: z.string().min(32).optional(),
     API_RATE_LIMIT_5M: z.coerce.number().int().min(1500).max(100000).default(30000),
     LOGIN_IP_RATE_LIMIT_15M: z.coerce.number().int().min(50).max(10000).default(500),
+    WEATHER_CITY: z.string().max(100).optional(),
+    WEATHER_LATITUDE: optionalCoordinate(90),
+    WEATHER_LONGITUDE: optionalCoordinate(180),
     INTEGRATION_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().min(60).max(10000).default(600),
     INTEGRATION_BALANCE_STALE_HOURS: z.coerce.number().int().min(1).max(720).default(36)
 }).superRefine((env, context) => {
@@ -31,6 +40,13 @@ const environmentSchema = z.object({
             code: 'custom',
             path: ['SESSION_WARNING_SECONDS'],
             message: 'Session warning must be shorter than the idle timeout.'
+        });
+    }
+    if ((env.WEATHER_LATITUDE === undefined) !== (env.WEATHER_LONGITUDE === undefined)) {
+        context.addIssue({
+            code: 'custom',
+            path: ['WEATHER_LATITUDE'],
+            message: 'WEATHER_LATITUDE and WEATHER_LONGITUDE must be set together.'
         });
     }
     if (env.METRICS_ENABLED === 'true' && !env.METRICS_TOKEN) {

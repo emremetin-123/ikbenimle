@@ -9,7 +9,8 @@ Tamamlanmış bir denetim veya mevzuata uyum belgesi değildir.
   için kabul edilmiş taşıma güvenliği kararı belgelendi. Mevcut Compose
   PostgreSQL bağlantısı TLS kullanmaz.
 - [ ] Uygulama, migration ve yedek DB hesaplarının gerekli yetkilerle ayrıldığı doğrulandı.
-- [ ] Restic parolası depo dışında ve kısıtlı erişimle saklanıyor.
+- [ ] Restic parolası depo ve sunucu dışında, kısıtlı erişimle saklanıyor.
+- [ ] Yedekler uygulamayla aynı diskte veya yalnız aynı sunucuda durmuyor.
 - [ ] En az üç ayda bir üretim yedeğinden farklı hedefe geri yükleme yapılıyor;
   DB kayıtları ve upload bütünlüğü doğrulanıyor.
 - [ ] Üretim secret'larına ve DB günlüklerine erişebilen kişiler kayıtlı.

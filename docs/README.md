@@ -10,7 +10,7 @@ diğer belgeler ona bağlantı verir.
    [Kodlama Standartları](coding-standards.md).
 2. İlk kurulum ve deneme: [README'deki Docker adımları](../README.md#ilk-kurulum-docker-ile-çalıştırma).
    Kod geliştirme için [Geliştirme](development.md), container ayrıntıları için [Docker](docker.md).
-3. Üretim: [Dağıtım](deployment.md), [Ortam Değişkenleri](environment-variables.md)
+3. Üretim: [Kurulum Rehberi](installation.md), GitHub Actions kullanılıyorsa [Dağıtım](deployment.md), [Ortam Değişkenleri](environment-variables.md)
    ve [Operasyon](production-runbook.md).
 
 ## Ana kaynaklar
@@ -37,6 +37,7 @@ diğer belgeler ona bağlantı verir.
 ## Kurulum ve operasyon
 
 - [Geliştirme](development.md), [Docker](docker.md), [Ortam Değişkenleri](environment-variables.md)
+- [Şirket sunucusuna kurulum](installation.md): kurulum, güncelleme ve yedekten dönme.
 - [Dağıtım](deployment.md), [Üretim operasyon rehberi](production-runbook.md)
 - [Sorun Giderme](troubleshooting.md), [Üretim veri koruma kontrolü](data-protection-checklist.md)
 - [Yedekleme](../ops/backup/README.md), [Staging yük testi](../performance/README.md)

@@ -1,7 +1,11 @@
 #!/bin/sh
 set -eu
 
-required_vars="RESTIC_REPOSITORY RESTIC_PASSWORD_FILE AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY S3_ENDPOINT DB_TYPE BACKUP_HEALTHCHECK_URL"
+required_vars="RESTIC_REPOSITORY RESTIC_PASSWORD_FILE DB_TYPE"
+# Yerel disk veya NAS deposu S3 kimlik bilgisi gerektirmez.
+case "${RESTIC_REPOSITORY:-}" in
+    s3:*) required_vars="$required_vars AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY S3_ENDPOINT" ;;
+esac
 for name in $required_vars; do
     eval "value=\${$name:-}"
     if [ -z "$value" ]; then
@@ -34,10 +38,18 @@ STATUS_FILE="${BACKUP_STATUS_FILE:-/status/status.json}"
 SOURCE_DIR="/work/source"
 STARTED_AT="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 mkdir -p "$SOURCE_DIR" "$(dirname "$STATUS_FILE")"
+
+# Zamanlayıcı ile elle başlatılan yedek aynı çalışma dizinini paylaşır.
+exec 9>/work/backup.lock
+if ! flock -n 9; then
+    echo "Another backup is already running." >&2
+    exit 1
+fi
 rm -rf "${SOURCE_DIR:?}"/*
 
 notify() {
     state="$1"
+    [ -n "${BACKUP_HEALTHCHECK_URL:-}" ] || return 0
     curl --fail --silent --show-error --max-time 15 \
         -X POST -H "Content-Type: application/json" \
         -d "{\"status\":\"$state\",\"database_type\":\"$DB_TYPE\",\"database\":\"${DB_NAME:-sqlite}\",\"started_at\":\"$STARTED_AT\"}" \
@@ -63,6 +75,9 @@ write_status() {
 
 fail() {
     exit_code="$?"
+    trap - INT TERM HUP EXIT
+    [ "$exit_code" -ne 0 ] || exit_code=1
+    rm -rf "${SOURCE_DIR:?}"/*
     write_status "failed" "Backup failed with exit code $exit_code"
     notify "failed" || true
     exit "$exit_code"
@@ -104,7 +119,7 @@ if [ -d /uploads ]; then
     ) > "${SOURCE_DIR}/uploads.sha256"
 fi
 
-export AWS_ENDPOINT_URL="$S3_ENDPOINT"
+[ -z "${S3_ENDPOINT:-}" ] || export AWS_ENDPOINT_URL="$S3_ENDPOINT"
 if ! restic snapshots >/dev/null 2>&1; then
     restic init
 fi
@@ -113,7 +128,8 @@ restic backup "$SOURCE_DIR" /uploads \
     --host "${BACKUP_HOST:-ikbenimle-production}" \
     --tag "$DB_TYPE" \
     --tag "uploads"
-restic forget --keep-daily 30 --keep-weekly 12 --keep-monthly 12 --prune
+# keep-last, aynı gün alınan yeni yedeğin sağlam gece yedeğini elemesini önler.
+restic forget --keep-last 7 --keep-daily 30 --keep-weekly 12 --keep-monthly 12 --prune
 
 if [ "$(date -u +%u)" = "7" ]; then
     restic check --read-data-subset="${RESTIC_CHECK_SUBSET:-5%}"
@@ -121,6 +137,8 @@ else
     restic check --no-cache
 fi
 
+# Şifresiz döküm yalnız yedek süresince diskte kalır.
+rm -rf "${SOURCE_DIR:?}"/*
 trap - INT TERM HUP EXIT
 write_status "success" "Backup and repository verification completed"
 notify "success"

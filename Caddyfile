@@ -1,13 +1,9 @@
-ikbenimle.com, www.ikbenimle.com {
+{$SITE_ADDRESS} {
+    {$SITE_TLS}
     encode gzip
     header {
-        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        Strict-Transport-Security "max-age=31536000"
         -Server
     }
-    reverse_proxy frontend:8080
-}
-
-:80 {
-    encode gzip
     reverse_proxy frontend:8080
 }

@@ -48,7 +48,7 @@ jobs:
             && [ "$BEFORE_SHA" != "0000000000000000000000000000000000000000" ]; then
             while IFS= read -r path; do
               case "$path" in
-                backend/tests/*|backend/.env.example|frontend/README.md|docs/*|.github/*|*.md)
+                backend/tests/*|backend/.env.example|frontend/README.md|docs/*|.github/*|*.md|install.sh|update.sh|ops/lib.sh|ops/restore.sh|ops/tests/*)
                   ;;
                 frontend/*)
                   runtime_changed=true
@@ -135,10 +135,32 @@ jobs:
       - run: npm run test:e2e
       - run: npm audit --audit-level=high
 
+  verify-install:
+    name: Install, Backup, Restore and Update
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: shellcheck -x -S warning install.sh update.sh ops/*.sh ops/backup/*.sh ops/tests/*.sh
+      - name: Validate Compose definitions
+        run: |
+          cp backend/.env.example backend/.env
+          mkdir -p secrets
+          touch secrets/postgres.env
+          docker compose -f docker-compose.yml config --quiet
+          SITE_ADDRESS=example.test docker compose -f docker-compose.prod.yml config --quiet
+          rm -r backend/.env secrets
+      - name: Exercise a clean installation
+        env:
+          ALLOW_INSTALL_SMOKE: "true"
+        run: ops/tests/install-smoke.sh
+
   build-images:
     name: Build, Scan and Publish Images
     if: github.event_name != 'pull_request' && needs.classify-changes.outputs.runtime_changed == 'true'
-    needs: [classify-changes, secret-scan, verify-backend, verify-frontend]
+    needs: [classify-changes, secret-scan, verify-backend, verify-frontend, verify-install]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -202,7 +224,7 @@ jobs:
           username: ${{ secrets.VPS_USER }}
           key: ${{ secrets.VPS_SSH_KEY }}
           port: ${{ secrets.VPS_PORT || 22 }}
-          source: docker-compose.prod.yml,Caddyfile,ops/production-preflight.sh,ops/systemd
+          source: docker-compose.prod.yml,Caddyfile,ops/production-preflight.sh,ops/prepare-env.sh,ops/systemd
           target: /opt/ikbenimle
           overwrite: true
       - name: Deploy and verify
@@ -213,21 +235,27 @@ jobs:
           RELEASE_TAG: ${{ github.sha }}
           FRONTEND_ONLY: ${{ needs.classify-changes.outputs.frontend_only }}
           REQUIRE_OFFSITE_BACKUP: ${{ vars.REQUIRE_OFFSITE_BACKUP || 'false' }}
+          PRODUCTION_DOMAIN: ${{ vars.PRODUCTION_DOMAIN || 'ikbenimle.com' }}
         with:
           host: ${{ secrets.VPS_HOST }}
           username: ${{ secrets.VPS_USER }}
           key: ${{ secrets.VPS_SSH_KEY }}
           port: ${{ secrets.VPS_PORT || 22 }}
-          envs: GHCR_TOKEN,GHCR_USER,RELEASE_TAG,FRONTEND_ONLY,REQUIRE_OFFSITE_BACKUP
+          envs: GHCR_TOKEN,GHCR_USER,RELEASE_TAG,FRONTEND_ONLY,REQUIRE_OFFSITE_BACKUP,PRODUCTION_DOMAIN
           script: |
             set -eu
             cd /opt/ikbenimle
             test -f backend/.env
-            chmod 0555 ops/production-preflight.sh
+            chmod 0555 ops/production-preflight.sh ops/prepare-env.sh
             if [ "$FRONTEND_ONLY" = "true" ] || [ "$REQUIRE_OFFSITE_BACKUP" != "true" ]; then
               REQUIRE_OFFSITE_BACKUP=false ops/production-preflight.sh
             else
               REQUIRE_OFFSITE_BACKUP=true ops/production-preflight.sh
+            fi
+            ops/prepare-env.sh
+            if ! grep -q '^SITE_ADDRESS=' .env 2>/dev/null; then
+              printf "SITE_ADDRESS='%s, www.%s'\n" "$PRODUCTION_DOMAIN" "$PRODUCTION_DOMAIN" >> .env
+              chmod 0600 .env
             fi
             printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
 
@@ -242,8 +270,8 @@ jobs:
 
               FRONTEND_READY=0
               for attempt in $(seq 1 12); do
-                if curl --fail --silent --show-error https://ikbenimle.com/ >/dev/null \
-                  && curl --fail --silent --show-error https://ikbenimle.com/health/ready >/dev/null; then
+                if curl --fail --silent --show-error "https://$PRODUCTION_DOMAIN/" >/dev/null \
+                  && curl --fail --silent --show-error "https://$PRODUCTION_DOMAIN/health/ready" >/dev/null; then
                   FRONTEND_READY=1
                   break
                 fi
@@ -278,6 +306,10 @@ jobs:
               --entrypoint sh \
               "ghcr.io/emremetin-123/calisanportal-backend:$RELEASE_TAG" \
               -c "tar -czf /backup/uploads.tar.gz -C /uploads ."
+            if [ -n "$(docker ps -q --filter name=^ikbenimle-postgres$)" ]; then
+              docker exec ikbenimle-postgres sh -c \
+                'pg_dump -Fc -U "$POSTGRES_USER" -d "$POSTGRES_DB"' > "$SNAPSHOT_DIR/database.dump"
+            fi
             find "$SNAPSHOT_DIR" -maxdepth 1 -type f ! -name SHA256SUMS \
               -exec sha256sum {} + > "$SNAPSHOT_DIR/SHA256SUMS"
             chmod 0600 "$SNAPSHOT_DIR"/*
@@ -295,7 +327,7 @@ jobs:
               -v ikbenimle_backend_uploads:/app/uploads \
               --entrypoint sh \
               "ghcr.io/emremetin-123/calisanportal-backend:$RELEASE_TAG" \
-              -c "chown -R node:node /app/uploads"
+              -c "chown -R node:node /app/uploads && find /app/uploads -type f ! -perm -044 -exec chmod go+r {} +"
             IMAGE_TAG="$RELEASE_TAG" docker compose -f docker-compose.prod.yml run --rm migration
             IMAGE_TAG="$RELEASE_TAG" docker compose -f docker-compose.prod.yml up -d --remove-orphans
             IMAGE_TAG="$RELEASE_TAG" docker compose -f docker-compose.prod.yml restart caddy
@@ -312,7 +344,7 @@ jobs:
 
             READY=0
             for attempt in $(seq 1 24); do
-              if curl --fail --silent --show-error https://ikbenimle.com/health/ready >/dev/null; then
+              if curl --fail --silent --show-error "https://$PRODUCTION_DOMAIN/health/ready" >/dev/null; then
                 READY=1
                 break
               fi
@@ -321,10 +353,10 @@ jobs:
 
             if [ "$READY" -eq 1 ]; then
               if [ "$REQUIRE_OFFSITE_BACKUP" = "true" ]; then
-                curl --fail --silent --show-error https://ikbenimle.com/health/backup >/dev/null \
+                curl --fail --silent --show-error "https://$PRODUCTION_DOMAIN/health/backup" >/dev/null \
                   || READY=0
               fi
-              curl --fail --silent --show-error --head https://ikbenimle.com/ \
+              curl --fail --silent --show-error --head "https://$PRODUCTION_DOMAIN/" \
                 | grep -qi '^content-security-policy:' \
                 || READY=0
             fi

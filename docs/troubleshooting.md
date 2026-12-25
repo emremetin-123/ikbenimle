@@ -1,5 +1,9 @@
 # Sorun Giderme
 
+`install.sh` ile kurulan sunucuda komutlar kurulum dizininde, `-f docker-compose.prod.yml`
+ve `IMAGE_TAG` olmadan çalıştırılır; değerler kök `.env` dosyasından okunur. Aşağısı
+GitHub Actions ile dağıtılan sunucuyu esas alır.
+
 Komutlar üretim sunucusunda `/opt/ikbenimle` altında çalıştırılır. Compose
 komutlarından önce `IMAGE_TAG`, incelenen veya çalışan sürüm etiketiyle ortamda
 tanımlı olmalıdır. Sürüm kaydı için [Üretim operasyon rehberi](production-runbook.md) kullanılır.
@@ -12,7 +16,8 @@ tanımlı olmalıdır. Sürüm kaydı için [Üretim operasyon rehberi](producti
 docker compose -f docker-compose.prod.yml ps
 docker compose -f docker-compose.prod.yml logs --tail 200 caddy
 docker compose -f docker-compose.prod.yml logs --tail 200 frontend
-curl -I -H "Host: ikbenimle.com" http://127.0.0.1/health/live
+docker compose -f docker-compose.prod.yml exec frontend \
+  wget -q -O- http://127.0.0.1:8080/health/live
 ```
 
 80/443 portları, VPS firewall, DNS A kaydı ve Caddy sertifika logları kontrol
@@ -102,7 +107,8 @@ systemctl status ikbenimle-backup.service
 journalctl -u ikbenimle-backup.service --since today
 ```
 
-S3, Restic parola dosyası, backup DB hesabı ve webhook kontrol edilir. Manuel
+`install.sh` kurulumunda `docker compose logs backup-scheduler` kullanılır. Depo
+adresi, boş disk alanı, Restic parola dosyası, backup DB hesabı ve varsa webhook kontrol edilir. Manuel
 başarılı yedekten sonra `/health/backup` 200 dönmelidir.
 
 ## Görsel/Metin Bozukluğu

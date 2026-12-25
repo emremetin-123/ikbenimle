@@ -14,8 +14,8 @@ belgesindedir. Buradaki adımlar sunucunun `/opt/ikbenimle` dizinini esas alır.
 | `/internal/metrics` | Varsayılan kapalı; açıksa ayrı bearer token gerekli |
 
 GitHub `REQUIRE_OFFSITE_BACKUP=true` ayarı uzak yedeği dağıtım ve izleme koşulu
-yapar. Ayar kapalıyken alınan yerel upload snapshot'ı veritabanı yedeği veya
-VPS kaybına karşı koruma sayılmaz. Bu ayar yedek endpoint'inin anlamını değiştirmez.
+yapar. Ayar kapalıyken alınan yerel veritabanı ve upload snapshot'ı VPS kaybına
+karşı koruma sayılmaz. Bu ayar yedek endpoint'inin anlamını değiştirmez.
 
 ## Yedek başarısızlığı
 
@@ -23,6 +23,9 @@ VPS kaybına karşı koruma sayılmaz. Bu ayar yedek endpoint'inin anlamını de
 2. S3 erişimini, Restic parola mount'unu, DB hesabını ve webhook'u kontrol edin.
 3. Servisi elle çalıştırıp `/health/backup` sonucunu yeniden doğrulayın.
 4. Uzak yedek başarılı olmadan yerel dağıtım snapshot'larını silmeyin.
+
+`install.sh` ile kurulan sunucuda systemd yerine `docker compose logs backup-scheduler`
+incelenir; elle yedek için `docker compose --profile backup run --rm backup` kullanılır.
 
 ## Geri yükleme tatbikatı
 

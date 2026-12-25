@@ -1,0 +1,5 @@
+# Yalnız docker-compose.yml ile yerel deneme içindir.
+:80 {
+    encode gzip
+    reverse_proxy frontend:8080
+}

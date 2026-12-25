@@ -183,3 +183,17 @@ test('payroll storage produces protected local paths and removes stored files', 
     } finally { await storage.remove(stored); }
     assert.equal(fs.existsSync(path.resolve(__dirname, '..', stored.filePath.slice(1))), false);
 });
+
+test('Bordro PDF dosyasi Nginx ve yedekleme tarafindan okunabilir', { skip: process.platform === 'win32' }, async () => {
+    const fs = require('node:fs/promises');
+    const path = require('node:path');
+    const { createPayrollStorage } = require('../modules/integrations/payrollStorage');
+    const storage = createPayrollStorage();
+    const stored = await storage.store({ buffer: Buffer.from('%PDF-1.4 izin testi') });
+    try {
+        const { mode } = await fs.stat(path.join(__dirname, '..', stored.filePath));
+        assert.equal(mode & 0o044, 0o044);
+    } finally {
+        await storage.remove({ filePath: stored.filePath, storageProvider: stored.provider, storageKey: stored.storageKey });
+    }
+});

@@ -11,7 +11,9 @@ const createPayrollStorage = () => ({
         await fs.mkdir(folder, { recursive: true });
         const target = path.join(folder, filename);
         try {
-            await fs.writeFile(target, file.buffer, { flag: 'wx', mode: 0o600 });
+            // Dosyayı Nginx farklı bir kullanıcıyla sunar; 0600 izin hem indirmeyi hem
+            // yedeği engeller. Erişim /uploads sahiplik denetimiyle korunur.
+            await fs.writeFile(target, file.buffer, { flag: 'wx', mode: 0o644 });
         } catch (error) {
             await fs.unlink(target).catch(() => {});
             throw error;

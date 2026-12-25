@@ -5,8 +5,9 @@ services:
     image: postgres:17-alpine
     container_name: ikbenimle-postgres
     restart: unless-stopped
+    # ops/prepare-env.sh yalnız POSTGRES_* değerlerini buraya ayırır.
     env_file:
-      - ./backend/.env
+      - ./secrets/postgres.env
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -20,15 +21,19 @@ services:
     cpus: 1.0
     shm_size: 256mb
 
-  backup:
+  # Tek seferlik yedek: docker compose --profile backup run --rm backup
+  backup: &backup
     profiles: ["backup"]
     image: ghcr.io/emremetin-123/calisanportal-backup:${IMAGE_TAG:-latest}
     env_file:
       - ./ops/backup/.env.backup
+    environment:
+      RESTIC_CACHE_DIR: /work/cache
     volumes:
       - backend_uploads:/uploads:ro
       - backup_status:/status
       - backup_work:/work
+      - ${BACKUP_DIR:-./backups}:/backups
       - ./secrets/restic_password:/run/secrets/restic_password:ro
     read_only: true
     tmpfs:
@@ -37,7 +42,37 @@ services:
       - no-new-privileges:true
     cap_drop:
       - ALL
+    # Dosya sahibinden bağımsız okuma ve yedek dizinine yazma için gerekir.
+    cap_add:
+      - DAC_OVERRIDE
     restart: "no"
+
+  # systemd timer kullanmayan kurulumlarda günlük yedek (install.sh etkinleştirir).
+  backup-scheduler:
+    <<: *backup
+    profiles: ["scheduled-backup"]
+    container_name: ikbenimle-backup-scheduler
+    entrypoint: ["/usr/local/bin/schedule.sh"]
+    init: true
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_started
+
+  # Yalnız ops/restore.sh kullanır; upload volume'una yazabilir.
+  restore:
+    <<: *backup
+    profiles: ["restore"]
+    entrypoint: ["/usr/local/bin/restore.sh"]
+    volumes:
+      - backend_uploads:/restore-uploads
+      - backup_work:/work
+      - ${BACKUP_DIR:-./backups}:/backups
+      - ./secrets/restic_password:/run/secrets/restic_password:ro
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
 
   migration:
     image: ghcr.io/emremetin-123/calisanportal-backend:${IMAGE_TAG:-latest}
@@ -145,11 +180,16 @@ services:
     depends_on:
       frontend:
         condition: service_healthy
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?SITE_ADDRESS kok .env dosyasinda tanimlanmali}
+      SITE_TLS: ${SITE_TLS:-}
     ports:
       - "80:80"
       - "443:443"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # Yalnız SITE_TLS ile kurumsal sertifika seçildiğinde kullanılır.
+      - ./certs:/certs:ro
       - caddy_data:/data
       - caddy_config:/config
 

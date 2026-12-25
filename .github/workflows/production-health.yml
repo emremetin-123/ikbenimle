@@ -10,20 +10,23 @@ permissions:
 
 jobs:
   health:
+    # Fork'lar kendi adresini PRODUCTION_DOMAIN ile tanımlamadan kontrol çalıştırmaz.
+    if: github.repository == 'emremetin-123/ikbenimle' || vars.PRODUCTION_DOMAIN != ''
     runs-on: ubuntu-latest
     env:
+      PRODUCTION_DOMAIN: ${{ vars.PRODUCTION_DOMAIN || 'ikbenimle.com' }}
       REQUIRE_OFFSITE_BACKUP: ${{ vars.REQUIRE_OFFSITE_BACKUP || 'false' }}
     steps:
       - name: Check readiness and backup freshness
         run: |
           curl --fail --silent --show-error --max-time 15 \
-            https://ikbenimle.com/health/ready >/dev/null
+            "https://$PRODUCTION_DOMAIN/health/ready" >/dev/null
           if [ "$REQUIRE_OFFSITE_BACKUP" = "true" ]; then
             curl --fail --silent --show-error --max-time 15 \
-              https://ikbenimle.com/health/backup >/dev/null
+              "https://$PRODUCTION_DOMAIN/health/backup" >/dev/null
           fi
       - name: Check browser security policy
         run: |
           curl --fail --silent --show-error --head --max-time 15 \
-            https://ikbenimle.com/ \
+            "https://$PRODUCTION_DOMAIN/" \
             | grep -qi '^content-security-policy:'

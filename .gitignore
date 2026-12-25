@@ -13,3 +13,6 @@ secrets/
 *.aab
 *.jks
 *.keystore
+backups/
+certs/
+/.release.env

@@ -14,7 +14,7 @@ izleyin. Bu belge servislerin yapısını ve bakım komutlarını açıklar.
 | `backend` | Express API |
 | `worker` | Scheduler işleri |
 | `frontend` | Nginx içinde React build |
-| `caddy` | TLS ve public 80/443 girişi |
+| `caddy` | Yerel HTTP girişi, port 80 (`Caddyfile.dev`) |
 
 Named volume'lar:
 
@@ -35,6 +35,10 @@ Geliştirme Compose ile karşılaştırıldığında:
 
 - `migration` yine uygulamadan önce migration uygular; ayrı DB hesabı tanımlanabilir.
 - `backup`: yalnız `backup` profile'ıyla tek seferlik çalışır
+- `backup-scheduler`: `scheduled-backup` profile'ıyla her gün yedek alır; `install.sh` açar
+- `restore`: yalnız `ops/restore.sh` tarafından kullanılır
+- `postgres`: `backend/.env` yerine yalnız `secrets/postgres.env` okur
+- `caddy`: 80/443 üzerinden TLS sunar; alan adı `SITE_ADDRESS` ile verilir
 
 Production ayrıca `backup_status` ve `backup_work` volume'larını kullanır.
 Backend, migration başarıyla tamamlanmadan; frontend de backend healthy olmadan
@@ -47,11 +51,12 @@ Uygulama container'larında:
 - read-only root filesystem
 - yazılabilir `/tmp` için tmpfs
 - `no-new-privileges`
-- tüm Linux capability'lerini düşürme
+- tüm Linux capability'lerini düşürme (yedek servisleri dosya sahibinden bağımsız
+  okuyabilmek için `DAC_OVERRIDE`, geri yükleme ayrıca `CHOWN` ve `FOWNER` alır)
 - non-root image kullanıcısı
 - backend/frontend resource limitleri
 
-uygulanır. Caddy public olarak yalnız 80 ve 443 portlarını yayınlar; backend ve
+uygulanır. Production'da Caddy public olarak yalnız 80 ve 443 portlarını yayınlar; backend ve
 frontend yalnız Docker network'e `expose` edilir.
 
 ## Image'lar
@@ -83,7 +88,10 @@ Seed ayarları ve deneme hesapları [README'de](../README.md) açıklanır.
 Aşağıdaki örnek yalnız servis başlatmayı gösterir; preflight, yedek ve migration
 adımlarının yerine geçmez. Normal sürüm yayını [Dağıtım](deployment.md) akışıyla yapılır:
 
+Kök `.env` içinde `SITE_ADDRESS` bulunmalı ve `secrets/postgres.env` üretilmiş olmalıdır:
+
 ```bash
+ops/prepare-env.sh
 IMAGE_TAG=<commit-sha> docker compose -f docker-compose.prod.yml up -d
 ```
 

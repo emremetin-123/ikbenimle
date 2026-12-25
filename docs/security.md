@@ -88,8 +88,11 @@ kısa bir dış erişim yolu açılması bu güven varsayımını bozar.
 - Harici PostgreSQL bağlantısında doğrulanmış TLS kullanılmalıdır. Mevcut
   Compose iç ağ bağlantısı `DB_SSL=false` kullanır; TLS uygulandığı varsayılmaz.
 - Restic veriyi VPS'den çıkmadan şifreler.
-- Restore production hedefinin üzerine yazmayı reddeder.
-- Uygulama, migration ve backup DB hesapları ayrılabilir.
+- `ops/backup/restore.sh` production hedefinin üzerine yazmayı reddeder. Canlı geri
+  yükleme `ops/restore.sh` ile yapılır; eski veritabanı silinmez, yeniden adlandırılır.
+- Uygulama, migration ve backup DB hesapları ayrılabilir. `install.sh` üçü için de
+  tek hesap kullanır; ayrım isteyen kurum hesapları kendisi tanımlar.
+- PostgreSQL container'ı uygulama anahtarlarını almaz; yalnız `POSTGRES_*` değerlerini okur.
 
 PostgreSQL volume'unun disk şifrelemesi, hesap yetkileri ve gerçek off-site
 backup başarısı repository kodundan kanıtlanamaz. Production kabulünde

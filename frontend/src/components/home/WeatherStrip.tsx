@@ -26,9 +26,9 @@ export function WeatherStrip() {
   const WeatherIcon = condition.icon;
 
   return (
-    <section className="home-weather-strip" aria-label="Bursa günlük hava durumu">
+    <section className="home-weather-strip" aria-label="Günlük hava durumu">
       <div className="home-weather-primary">
-        <strong className="home-weather-city">Bursa</strong>
+        {weather && <strong className="home-weather-city">{weather.city}</strong>}
         {weatherQuery.isError ? (
           <span className="home-weather-unavailable">Hava durumu alınamadı</span>
         ) : (

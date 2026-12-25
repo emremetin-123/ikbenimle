@@ -173,7 +173,7 @@ aynı kökü kullanır; bunlar doğrudan sunucu köküne yapılan istekler deği
 | `/api/admin/integrations*` | ERP bağlantısı, anahtar, kuyruk ve audit yönetimi | `manage_integrations` |
 | `/api/integrations/v1` | ERP connector makine API'si | Scoped opaque API key |
 | `/api/reminders` | Kişisel hatırlatma CRUD işlemleri | Oturum ve kayıt sahipliği |
-| `/api/weather/today` | Bursa için günlük hava durumu özeti | Oturum |
+| `/api/weather/today` | `WEATHER_CITY` şehri için günlük hava durumu özeti | Oturum |
 
 `GET /api/user/profile` yanıtı düz metin profil alanlarına ek olarak
 `education_entries`, `skill_tags` ve `hobby_tags` alanlarını döndürür. `PUT`

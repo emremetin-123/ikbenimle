@@ -1,5 +1,8 @@
 # Dağıtım
 
+Bu belge GitHub Actions ile VPS dağıtımını anlatır. Kendi sunucusuna kuracak
+şirketler [Kurulum Rehberi](installation.md) belgesini izler.
+
 ## Production Modeli
 
 Production, tek VPS üzerinde Docker Compose ile çalışır. Kaynak kod sunucuya
@@ -11,9 +14,11 @@ Sunucu yerleşimi workflow tarafından `/opt/ikbenimle` olarak kabul edilir:
 ```text
 /opt/ikbenimle/docker-compose.prod.yml
 /opt/ikbenimle/Caddyfile
+/opt/ikbenimle/.env
 /opt/ikbenimle/backend/.env
 /opt/ikbenimle/ops/backup/.env.backup
 /opt/ikbenimle/secrets/restic_password
+/opt/ikbenimle/secrets/postgres.env
 /opt/ikbenimle/.last-successful-release
 /opt/ikbenimle/.last-successful-frontend-release
 /opt/ikbenimle/.release.env
@@ -28,11 +33,13 @@ Secret dosyaları Git'e girmez ve group/other tarafından okunamaz olmalıdır.
 1. Değişiklik kapsamını sınıflandırır.
 2. Gitleaks, test, lint, build, bundle ve dependency audit çalıştırır.
 3. Image'ları build eder ve Trivy ile tarar.
-4. Image'ları commit SHA etiketiyle GHCR'a yollar.
+4. Temiz kurulum, yedek, geri yükleme, güncelleme ve sürüm geri dönüşünü dener
+   (`ops/tests/install-smoke.sh`); ardından image'ları commit SHA etiketiyle GHCR'a yollar.
 5. GitHub `production` environment kurallarını uygular; reviewer tanımlıysa
    onay bekler, ardından VPS'e bağlanır.
 6. Production preflight çalıştırır; `REQUIRE_OFFSITE_BACKUP=true` ise off-site
-   backup'ı dağıtım ön koşulu olarak doğrular ve çalıştırır.
+   backup'ı dağıtım ön koşulu olarak doğrular ve çalıştırır. Her tam dağıtımda ayrıca
+   veritabanı dökümü ve upload arşivi `predeploy-backups/` altına alınır.
 7. Migration container'ını çalıştırır.
 8. Uygulama servislerini yeni image ile açar.
 9. Readiness ve CSP smoke testlerini yapar.
@@ -49,7 +56,9 @@ Gerekli secret/variable adları workflow dosyasından yönetilir. Başlıca değ
 
 - VPS host, kullanıcı, port ve SSH private key
 - GHCR için read yetkili deployment token
-- production deployment'ını açan environment variable
+- production deployment'ını açan `ENABLE_VPS_DEPLOY` variable'ı
+- production alan adı için `PRODUCTION_DOMAIN` variable'ı; workflow ilk dağıtımda
+  `SITE_ADDRESS` değerini bundan üretir, sonra sunucudaki `.env` değerini korur
 
 Gerçek değerler dokümana veya repository dosyasına yazılmaz. Production
 environment için required reviewer ayarı GitHub üzerinde doğrulanmalıdır;
@@ -85,7 +94,7 @@ dosyasından kaldırılır.
 15 dakikada bir kontrol eder. Backup health kontrolü yalnız GitHub repository
 variable `REQUIRE_OFFSITE_BACKUP=true` olduğunda zorunludur. Harici yedek
 yapılandırılana kadar bu değer `false` kalabilir; bu durumda deploy öncesi yerel
-upload snapshot'ı alınır fakat VPS kaybına karşı koruma sağlanmaz.
+veritabanı ve upload snapshot'ı alınır fakat VPS kaybına karşı koruma sağlanmaz.
 
 ## Geri Dönüş
 
@@ -131,15 +140,25 @@ Sunum verisi migration veya normal deploy sırasında otomatik üretilmez.
 ## Alan Adı ve TLS
 
 Caddy production alan adları için TLS sertifikasını yönetir, HSTS uygular ve
-frontend Nginx'e proxy eder. Mevcut `Caddyfile` belirli production alan adını
-içerir; başka ortama kurulumda alan adı ve TLS iletişim adresi açıkça
-değiştirilmelidir.
+frontend Nginx'e proxy eder. Alan adı `SITE_ADDRESS`, sertifika kaynağı `SITE_TLS`
+ile kök `.env` dosyasından verilir. HSTS yalnız portal adresini kapsar; şirketin
+diğer alt alan adlarını etkilemez. Tanımlı alan adı dışındaki adresler sunulmaz.
 
 Production'da API yolu Caddy → frontend Nginx → backend şeklindedir.
 Compose backend için `TRUST_PROXY_HOPS=2` tanımlar. Yalnız Caddy'nin portları
 dışarı açılır. Nginx veya backend'i doğrudan yayınlamayın. Farklı bir ağ
 yerleşiminde değer, istemcinin erişebildiği en kısa güvenilir yola göre
 ayarlanmalıdır.
+
+## Sürüm Yayınlama
+
+1. `CHANGELOG.md` içindeki "Yayımlanmamış" bölümünü sürüm numarasına taşıyın.
+2. `main` üzerindeki commit'i `vX.Y.Z` olarak etiketleyip etiketi gönderin.
+
+`.github/workflows/release.yml` testleri ve kurulum denemesini çalıştırır, image'ları
+tarar, `X.Y.Z` ve `latest` etiketleriyle GHCR'a yollar ve GitHub sürümü oluşturur.
+GHCR paketleri ilk yayından sonra bir kez "Public" yapılmalıdır; yapılmazsa
+`install.sh` kaynaktan derler.
 
 ## Şirket Sunucusuna Taşıma
 

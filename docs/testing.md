@@ -10,7 +10,7 @@ Bu belge test komutlarını ve kapsadıkları sınırları açıklar. Geçmiş b
 | Backend route, servis veya veri erişimi | `cd backend` ardından `npm test` |
 | Frontend bileşeni veya stil | Lint, mimari kontrol, build ve paket boyutu; değişen akışın tarayıcı testi |
 | Migration | Backend testleri, boş veritabanında up/status ve iki adaptörün incelenmesi |
-| Docker veya CI | İlgili Compose yapılandırması ve image build |
+| Docker, kurulum betiği veya CI | İlgili Compose yapılandırması, image build ve `ops/tests/install-smoke.sh` |
 | Oturum, izin veya dosya erişimi | İlgili güvenlik testleri ve erişimi reddetmesi gereken senaryolar |
 | Yalnız Markdown | Yerel bağlantılar, komut/dosya adları, kodla uyum ve `git diff --check` |
 
@@ -123,6 +123,12 @@ kontrolleri, Playwright, bağımlılık denetimi ve ilgili image'lar için Trivy
 - `.github/workflows/backup-drill.yml`, geçici MinIO ile SQLite ve PostgreSQL
   yedeğini Restic üzerinden farklı hedefe geri yükler; veri ve upload hash'lerini
   doğrular. Bu, gerçek üretim yedeğinden yapılmış tatbikatın yerini tutmaz.
+
+- `ops/tests/install-smoke.sh`, geçici Docker sunucusunda kurulumu, girişi, yalnız
+  sahibinin okuyabildiği dosyayla yedeği, geri yüklemeyi, güncellemeyi, bozuk
+  sürümden geri dönüşü ve kaybolan sunucunun yedekten kurulmasını dener. Docker volume'larını sildiği için
+  `ALLOW_INSTALL_SMOKE=true` ister ve mevcut kurulum bulursa çalışmaz. Let's Encrypt
+  sertifikası ve gerçek DNS bu testin dışındadır.
 
 ## Bordro entegrasyonu
 

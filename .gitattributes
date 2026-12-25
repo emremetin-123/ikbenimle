@@ -1,2 +1,6 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+# Linux container ve sunucularında çalışan dosyalar Windows klonunda da LF kalır.
+*.sh text eol=lf
+Caddyfile* text eol=lf
+*.env.example text eol=lf

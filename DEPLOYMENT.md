@@ -1,6 +1,7 @@
 # Dağıtım rehberine yönlendirme
 
-Dağıtım adımları [Dağıtım](docs/deployment.md) belgesindedir.
+Şirket sunucusuna kurulum [Kurulum Rehberi](docs/installation.md), GitHub Actions ile
+dağıtım [Dağıtım](docs/deployment.md) belgesindedir.
 
 - Container ve volume yapısı: [Docker](docs/docker.md)
 - Yapılandırma: [Ortam Değişkenleri](docs/environment-variables.md)

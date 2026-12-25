@@ -97,7 +97,7 @@ app.use(helmet({
 
 const allowedOrigins = String(
     process.env.CORS_ORIGINS
-    || 'https://ikbenimle.com,https://www.ikbenimle.com,http://localhost:5173'
+    || 'http://localhost:5173'
 )
     .split(',')
     .map(value => value.trim())

@@ -16,8 +16,8 @@ yeterlidir. Bu rehber, kod değiştirirken API ve Vite'ı bilgisayarınızda ayr
 ### 1. Projeyi ve ayar dosyasını hazırlayın
 
 ```sh
-git clone https://github.com/emremetin-123/calisanportal.git
-cd calisanportal
+git clone https://github.com/emremetin-123/ikbenimle.git
+cd ikbenimle
 ```
 
 Windows PowerShell:
@@ -102,7 +102,7 @@ Bu terminali açık bırakın. `db:setup` başarılı olmadan sonraki adıma ge�
 
 ### 4. Frontend'i başlatın — ikinci terminal
 
-Yeni bir terminal açıp proje köküne (`calisanportal`) gidin, ardından:
+Yeni bir terminal açıp proje köküne (`ikbenimle`) gidin, ardından:
 
 ```powershell
 cd frontend
