@@ -140,6 +140,8 @@ export interface SessionPolicy {
   absolute_expires_at?: string | null;
 }
 
+export type OptionalModule = 'leave' | 'payroll';
+
 export interface AuthUser {
   id: number;
   employee_id: string;
@@ -152,6 +154,7 @@ export interface AuthUser {
   permissions: Permission[];
   photo_url?: string | null;
   must_change_password?: boolean;
+  disabled_modules?: OptionalModule[];
   session_policy?: SessionPolicy;
 }
 

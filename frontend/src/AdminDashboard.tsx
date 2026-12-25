@@ -20,9 +20,10 @@ const AdminPolyvalence = lazy(() => import('./AdminPolyvalence').then(module => 
 const AdminUsers = lazy(() => import('./AdminUsers').then(module => ({ default: module.AdminUsers })));
 const AdminTraining = lazy(() => import('./AdminTraining').then(module => ({ default: module.AdminTraining })));
 const AdminIntegrations = lazy(() => import('./AdminIntegrations').then(module => ({ default: module.AdminIntegrations })));
+const AdminModuleSettings = lazy(() => import('./AdminModuleSettings').then(module => ({ default: module.AdminModuleSettings })));
 const AdminAuditLogs = lazy(() => import('./AdminAuditLogs').then(module => ({ default: module.AdminAuditLogs })));
 
-type AdminModuleTab = 'egitimler' | 'kullanicilar' | 'duyurular' | 'haberler' | 'belgeler' | 'geribildirim' | 'kariyer' | 'bilgi-portali' | 'anketler' | 'yemek-menusu' | 'servis-guzergahlari' | 'ai-ayarlari' | 'api-entegrasyonlari' | 'duygu-analizi' | 'bildirimler' | 'polivalans' | 'log-kayitlari';
+type AdminModuleTab = 'egitimler' | 'kullanicilar' | 'duyurular' | 'haberler' | 'belgeler' | 'geribildirim' | 'kariyer' | 'bilgi-portali' | 'anketler' | 'yemek-menusu' | 'servis-guzergahlari' | 'ai-ayarlari' | 'api-entegrasyonlari' | 'duygu-analizi' | 'bildirimler' | 'polivalans' | 'log-kayitlari' | 'moduller';
 
 export const AdminDashboard = ({
     embeddedTab,
@@ -262,6 +263,7 @@ export const AdminDashboard = ({
                     {(activeTab === 'yemek-menusu' && (user?.role === 'admin' || user?.permissions?.includes('manage_meal_menu'))) && <AdminMealMenu />}
                     {(activeTab === 'servis-guzergahlari' && (user?.role === 'admin' || user?.permissions?.includes('manage_service_routes'))) && <AdminServiceRoutes />}
                     {(activeTab === 'ai-ayarlari' && (user?.role === 'admin' || user?.permissions?.includes('manage_ai_settings'))) && <AdminAiSettings />}
+                    {(activeTab === 'moduller' && user?.role === 'admin') && <AdminModuleSettings />}
                     {(activeTab === 'duygu-analizi' && (user?.role === 'admin' || user?.permissions?.includes('manage_mood_analytics'))) && <AdminMoodAnalytics />}
                     {(activeTab === 'bildirimler' && (user?.role === 'admin' || user?.permissions?.includes('manage_notifications'))) && <AdminNotifications />}
                     {(activeTab === 'api-entegrasyonlari' && (user?.role === 'admin' || user?.permissions?.includes('manage_integrations'))) && <AdminIntegrations />}

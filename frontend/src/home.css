@@ -171,6 +171,13 @@
   gap: 16px;
 }
 
+@media (min-width: 769px) {
+  .home-summary--compact { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 768px) {
+  .home-summary--compact > .home-summary-card { grid-column: 1 / -1; }
+}
+
 .home-summary-card {
   position: relative;
   display: flex;

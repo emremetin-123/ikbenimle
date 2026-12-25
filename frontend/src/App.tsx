@@ -52,6 +52,7 @@ const AdminModuleWrapper = () => {
     bildirimler: 'bildirimler',
     polivalans: 'polivalans',
     'log-kayitlari': 'log-kayitlari',
+    moduller: 'moduller',
   } as const;
 
   const embeddedTab = module && module in tabMap ? tabMap[module as keyof typeof tabMap] : 'egitimler';
@@ -69,6 +70,7 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
 
 const EmployeeRoutes = () => {
   const { pathname } = useLocation();
+  const { user } = useAuth();
   const routes: Record<string, React.ReactNode> = {
     '/employee/anasayfa': <Home />,
     '/employee/duyurular': <Announcements />,
@@ -88,6 +90,7 @@ const EmployeeRoutes = () => {
   let page = routes[pathname];
   if (/^\/employee\/kariyer\/[^/]+\/?$/.test(pathname)) page = <JobDetail />;
   if (/^\/employee\/moduller\/[^/]+\/?$/.test(pathname)) page = <AdminModuleWrapper />;
+  if (pathname === '/employee/izinler' && user?.disabled_modules?.includes('leave')) page = undefined;
   if (!page) return <Navigate to="/employee/anasayfa" replace />;
 
   return (

@@ -6,7 +6,7 @@ Bu liste hata kaydı veya onaylanmış iş planı değildir. Konular ihtiyaç ve
 
 - Parolasını unutan kullanıcının kendi kendine sıfırlama akışı, MFA ve kurumsal SSO yok; unutulan parolayı yönetici sıfırlar. Mevcut giriş yapısı [Kimlik Doğrulama](authentication.md) içindedir.
 - OpenAPI tanımı yok. Tarayıcı API'si sürümsüz; ERP API'si `/api/integrations/v1` altında sürümlü. Dış istemci eklenecekse belgelendirme ve sürüm ihtiyacı belirlenmeli.
-- İzin talebi yönetimi admin rolüne bağlı. Başka bir role bu iş verilecekse ayrı bir yönetim izni tasarlanmalı; mevcut davranış tek başına hata değildir.
+- İzin talebi portalda onaylanamaz; onay ERP'de yapılır. Onay ekranı istenirse yetki, vekâlet, bakiye ve tatil hesabı birlikte tasarlanmalı. Mevcut durum API'si admin rolüne bağlı. Başka bir role bu iş verilecekse ayrı bir yönetim izni tasarlanmalı; mevcut davranış tek başına hata değildir.
 
 ## Teknik sınırlar
 

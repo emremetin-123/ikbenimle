@@ -154,7 +154,7 @@ export function IntegrationFlows({ draft, isSaved, pending, onChange, onSubmit }
                 })}
               >
                 <option value="created">Çalışan talebi oluşturunca</option>
-                <option value="approved">Portalda onaylanınca</option>
+                <option value="approved">API ile onaylanınca (portalda onay ekranı yoktur)</option>
               </select>
             </label>
           )}

@@ -10,7 +10,7 @@ import { queryKeys } from '../queryClient';
 import { api } from '../services/api';
 import {
     BookOpen, UserCircle, FileText, Megaphone,
-    MessageSquare, LogOut, ChevronLeft, ChevronRight, Home, Briefcase, HelpCircle, Users, Newspaper, ClipboardList, Utensils, CalendarCheck, Bot, HeartPulse, Bell, BusFront, Layers3, Cable
+    MessageSquare, LogOut, ChevronLeft, ChevronRight, Home, Briefcase, HelpCircle, Users, Newspaper, ClipboardList, Utensils, CalendarCheck, Bot, HeartPulse, Bell, BusFront, Layers3, Cable, Blocks
 } from 'lucide-react';
 import '../index.css';
 
@@ -65,7 +65,7 @@ export const DashboardLayout = ({ children }: { children: React.ReactNode }) => 
             icon: <UserCircle size={18} />,
             items: [
                 { to: '/employee/kisisel-bilgiler', icon: <UserCircle size={18} />, label: 'Profilim', show: true },
-                { to: '/employee/izinler', icon: <CalendarCheck size={18} />, label: 'İzinlerim', show: true }
+                { to: '/employee/izinler', icon: <CalendarCheck size={18} />, label: 'İzinlerim', show: !user?.disabled_modules?.includes('leave') }
             ]
         },
         {
@@ -154,6 +154,7 @@ export const DashboardLayout = ({ children }: { children: React.ReactNode }) => 
                 { to: '/employee/moduller/bildirimler', icon: <Bell size={18} />, label: 'Bildirimler', show: can('manage_notifications') },
                 { to: '/employee/moduller/ai-ayarlari', icon: <Bot size={18} />, label: 'AI Ayarları', show: can('manage_ai_settings') },
                 { to: '/employee/moduller/api-entegrasyonlari', icon: <Cable size={18} />, label: 'Entegrasyonlar', show: can('manage_integrations') },
+                { to: '/employee/moduller/moduller', icon: <Blocks size={18} />, label: 'Modüller', show: user?.role === 'admin' },
                 { to: '/employee/moduller/log-kayitlari', icon: <ClipboardList size={18} />, label: 'Log Kayıtları', show: user?.role === 'admin' }
             ]
         }

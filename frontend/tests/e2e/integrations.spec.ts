@@ -24,7 +24,7 @@ test('integration setup presents business flows, preserves drafts and exposes AP
   await page.getByLabel('Bağlantı adı', { exact: true }).fill('Yeni Bordro');
   await page.getByRole('button', { name: 'Durumu yenile', exact: true }).click();
   await expect(page.getByLabel('Bağlantı adı', { exact: true })).toHaveValue('Yeni Bordro');
-  await expect(page.getByLabel('Ne zaman gönderilsin?')).toHaveValue('approved');
+  await expect(page.getByLabel('Ne zaman gönderilsin?')).toHaveValue('created');
   await page.getByRole('button', { name: 'Teknik Kurulum', exact: true }).click();
   const downloading = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Postman dosyasını indir' }).click();

@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { API_BASE } from '../config';
 import type { DocumentItem, DocumentRequest, DocumentRequestType } from '../types';
 import { ClipboardList, Download, FileText, Plus, Send } from 'lucide-react';
+import { useAuth } from '../AuthContext';
 import { api } from '../services/api';
 import { queryKeys } from '../queryClient';
 import { PaginationControls } from '../components/PaginationControls';
@@ -21,7 +22,10 @@ const statusClass = (status: string) => {
 export const Documents = () => {
     const queryClient = useQueryClient();
     const feedback = useAppFeedback();
-    const [activeTab, setActiveTab] = useState<TabKey>('payrolls');
+    const { user } = useAuth();
+    const payrollEnabled = !user?.disabled_modules?.includes('payroll');
+    const [selectedTab, setActiveTab] = useState<TabKey>('payrolls');
+    const activeTab = selectedTab === 'payrolls' && !payrollEnabled ? 'requests' : selectedTab;
     const [selectedTypeId, setSelectedTypeId] = useState('');
     const [answers, setAnswers] = useState<Record<string, string>>({});
     const [documentPage, setDocumentPage] = useState(1);
@@ -32,6 +36,7 @@ export const Documents = () => {
         queryFn: () => api.list<DocumentItem>(
             `/api/documents?page=${documentPage}&pageSize=12&sort=upload_date&order=desc`
         ),
+        enabled: payrollEnabled,
         placeholderData: previous => previous
     });
     const typesQuery = useQuery({
@@ -94,13 +99,13 @@ export const Documents = () => {
     };
 
     const tabs: { key: TabKey; label: string; icon: React.ReactNode }[] = [
-        { key: 'payrolls', label: 'Bordrolarım', icon: <FileText size={18} /> },
+        ...(payrollEnabled ? [{ key: 'payrolls' as const, label: 'Bordrolarım', icon: <FileText size={18} /> }] : []),
         { key: 'requests', label: 'Taleplerim', icon: <ClipboardList size={18} /> }
     ];
 
     return (
         <div className="documents-page">
-            <ModulePageHeader title="Belgelerim" description="Bordrolarınızı görüntüleyin, ihtiyaç duyduğunuz şirket belgelerini talep edin." icon={<FileText />} actions={<button type="button" className="btn-secondary" onClick={() => setActiveTab('new-request')} aria-pressed={activeTab === 'new-request'}><Plus size={18} /> Belge Talep Et</button>} />
+            <ModulePageHeader title="Belgelerim" description={payrollEnabled ? 'Bordrolarınızı görüntüleyin, ihtiyaç duyduğunuz şirket belgelerini talep edin.' : 'İhtiyaç duyduğunuz şirket belgelerini talep edin.'} icon={<FileText />} actions={<button type="button" className="btn-secondary" onClick={() => setActiveTab('new-request')} aria-pressed={activeTab === 'new-request'}><Plus size={18} /> Belge Talep Et</button>} />
 
             <div className="document-tab-bar documents-page-tabs">
                 {tabs.map(tab => (

@@ -170,7 +170,9 @@ ayarlanır. Aynı işlemi tekrar denerken ilk Idempotency-Key değeri korunmalı
 Durumu Yenile portal kayıtlarını yeniler. Gerçek bağlantı testi dış yazılımdan
 status endpoint'ine yapılır. Son API isteği ve son veri aktarımı ayrı gösterilir.
 Başarısız izin aktarımı hata olarak gösterilir; sonraki başarılı aktarım bu
-durumu kaldırır. Yeni bağlantılarda izin aktarımı portal onayından sonra başlar.
+durumu kaldırır. Yeni bağlantılarda talep oluşturulunca aktarılır.
+`Onaylanınca` seçeneği `PUT /api/leave-requests/admin/:id/status` kullanan özel
+istemciler içindir; portalda onay ekranı yoktur.
 Mevcut bağlantıların aktarım tercihi korunur.
 
 Ürüne özel bağlantılar resmi API/SDK ve alan eşlemelerine göre ayrıca geliştirilir.

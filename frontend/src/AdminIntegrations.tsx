@@ -51,7 +51,7 @@ const EMPTY_DRAFT: ConnectionDraft = {
   employee_sync_enabled: true,
   leave_balance_sync_enabled: true,
   leave_request_export_enabled: true,
-  leave_export_trigger: 'approved',
+  leave_export_trigger: 'created',
 };
 
 const jobTone = (status: IntegrationJob['status']): StatusBadgeTone => ({

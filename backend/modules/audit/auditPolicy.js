@@ -56,7 +56,7 @@ const classify = (req) => {
         [/^\/api\/(?:admin\/)?meal-menu(?:\/|$)/, 'meals'],
         [/^\/api\/(?:admin\/)?service-routes(?:\/|$)/, 'service'],
         [/^\/api\/polyvalence(?:\/|$)/, 'polyvalence'],
-        [/^\/api\/(?:admin\/)?(?:ai-settings|settings|mood-check\/admin)(?:\/|$)/, 'settings'],
+        [/^\/api\/(?:admin\/)?(?:ai-settings|module-settings|settings|mood-check\/admin)(?:\/|$)/, 'settings'],
         [/^\/api\/(?:admin\/)?notifications(?:\/|$)/, 'notifications'],
         [/^\/api\/admin\/integrations(?:\/|$)/, 'integrations'],
         [/^\/api\/leave-requests(?:\/|$)/, 'leave'],

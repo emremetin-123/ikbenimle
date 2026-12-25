@@ -12,6 +12,7 @@ const pino = require('pino');
 const pinoHttp = require('pino-http');
 const path = require('path');
 const setupDb = require('./database');
+const { createModuleGuard } = require('./modules/settings/moduleSettingsService');
 const { assertNoPendingMigrations } = require('./migrations');
 const { apiLimiter } = require('./middleware/rateLimits');
 const { authorizeUpload } = require('./middleware/uploadAccess');
@@ -157,6 +158,7 @@ setupDb().then(async (db) => {
         }
     });
 
+    app.use('/api', createModuleGuard(db));
     app.use('/api', authRoutes(db));
     app.use('/api', employeeRoutes(db));
     app.use('/api/admin', adminRoutes(db));

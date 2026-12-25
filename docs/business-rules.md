@@ -221,6 +221,18 @@ ayrıntıları için [Veritabanı](database.md) ve [API](api.md) kullanılır.
 - Tamamlanma ve sabitleme durumu kullanıcı tarafından bağımsız olarak değiştirilebilir.
 - Hatırlatmalar yönetici iş akışına, görev atamasına veya raporlamaya dahil edilmez.
 
+## Modül Kapatma
+
+- Sistem yöneticisi İzin Talebi ve Bordro modüllerini **Sistem → Modüller**
+  ekranından şirket genelinde kapatabilir. Varsayılan olarak ikisi de açıktır.
+- Kapalı modül yöneticiler dahil herkes için menüden kalkar; API istekleri
+  403 `MODULE_DISABLED` alır. Kayıtlar silinmez.
+- Bordro kapatılınca belge talepleri açık kalır.
+- Kapatma, ERP'nin makine API'sini (`/api/integrations/v1`) ve önceden bilinen
+  dosya adresini kapatmaz; dosyada sahiplik denetimi sürer. ERP aktarımı ayrıca durdurulur.
+- İzin talebi onayı ERP'de yapılır. Portalda onay ekranı yoktur ve ERP kararı
+  talebin durumuna yazılmaz; ERP kullanmayan şirket izin modülünü kapatmalıdır.
+
 ## ERP Entegrasyonu
 
 - Logo ürünlerine doğrudan bağımlı kod bulunmaz; şirket ağındaki connector,

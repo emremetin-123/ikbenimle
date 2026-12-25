@@ -11,6 +11,7 @@ değişiklikler "Yükseltme notu" altında yazılır.
   güncelleme ve `ops/restore.sh` ile canlı geri yükleme
 - Yerel disk veya NAS'a günlük şifreli yedek; S3 isteğe bağlı
 - Alan adı, sertifika türü ve hava durumu şehri ayarları
+- İzin Talebi ve Bordro modüllerini şirket genelinde kapatma
 - Kullanıcının parolasını değiştirmesi; yöneticinin verdiği parolanın ilk girişte
   zorunlu değişimi
 
@@ -18,6 +19,8 @@ değişiklikler "Yükseltme notu" altında yazılır.
 
 - ERP'den gelen bordro PDF'i yedeklemeyi durduruyor ve indirilemiyordu
 - PostgreSQL'de hatalı giriş 500 dönüyor ve hesap kilidi çalışmıyordu
+- Yeni ERP bağlantısı izin talebini portalda bulunmayan onay adımını bekliyordu;
+  artık talep açılınca aktarır
 - Geri yükleme yüklenen dosyaları yerine koymuyordu
 
 ### Yükseltme notu

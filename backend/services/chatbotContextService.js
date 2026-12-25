@@ -1,3 +1,5 @@
+const { getDisabledModules } = require('../modules/settings/moduleSettingsService');
+
 const MAX_ITEMS = 12;
 
 const safeJson = (value) => {
@@ -16,6 +18,7 @@ const limitText = (value, max = 900) => {
 const mapRows = (rows, mapper) => (Array.isArray(rows) ? rows.slice(0, MAX_ITEMS).map(mapper) : []);
 
 async function buildChatbotContext(db, user) {
+    const disabledModules = await getDisabledModules(db);
     const [
         profile,
         trainings,
@@ -104,11 +107,11 @@ async function buildChatbotContext(db, user) {
             certificate_reference: row.reference_id,
             confirmed_at: row.confirmed_at
         })),
-        documents: mapRows(documents, row => ({
+        documents: mapRows(disabledModules.includes('payroll') ? [] : documents, row => ({
             title: row.title,
             upload_date: row.upload_date
         })),
-        leaveRequests: mapRows(leaveRequests, row => ({
+        leaveRequests: mapRows(disabledModules.includes('leave') ? [] : leaveRequests, row => ({
             leave_type: row.leave_type,
             start_datetime: row.start_datetime,
             end_datetime: row.end_datetime,

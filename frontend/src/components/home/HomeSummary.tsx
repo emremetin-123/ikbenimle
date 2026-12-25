@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { ArrowRight, Bell, BookOpen, CalendarDays } from 'lucide-react';
+import { useAuth } from '../../AuthContext';
 import { queryKeys } from '../../queryClient';
 import { NavLink } from '../../router';
 import { api } from '../../services/api';
@@ -13,9 +14,12 @@ type LeaveBalance = {
 };
 
 export function HomeSummary() {
+    const { user } = useAuth();
+    const leaveEnabled = !user?.disabled_modules?.includes('leave');
     const leave = useQuery({
         queryKey: queryKeys.employeeLeaveBalance,
         queryFn: () => api.get<LeaveBalance>('/api/leave-requests/balance'),
+        enabled: leaveEnabled,
     });
     const training = useQuery({
         queryKey: queryKeys.employeeTrainingSummary,
@@ -27,8 +31,8 @@ export function HomeSummary() {
         ? `${leave.data.balance_days} Gün` : '—';
 
     return (
-        <section className="home-summary" aria-label="Kişisel özetim">
-            <NavLink to="/employee/izinler" className="home-summary-card home-summary-card--violet">
+        <section className={`home-summary${leaveEnabled ? '' : ' home-summary--compact'}`} aria-label="Kişisel özetim">
+            {leaveEnabled && <NavLink to="/employee/izinler" className="home-summary-card home-summary-card--violet">
                 <CalendarDays className="home-summary-icon" aria-hidden="true" />
                 <span className="home-summary-label">Kalan izin bakiyesi</span>
                 <strong className="home-summary-value">{leaveValue}</strong>
@@ -36,7 +40,7 @@ export function HomeSummary() {
                     {leave.isError ? 'Bakiye alınamadı' : leave.data?.stale ? 'Bakiye güncel olmayabilir' : 'İzinlerimi görüntüle'}
                     <ArrowRight size={16} aria-hidden="true" />
                 </span>
-            </NavLink>
+            </NavLink>}
             <NavLink to="/employee/egitimler" className="home-summary-card home-summary-card--teal">
                 <BookOpen className="home-summary-icon" aria-hidden="true" />
                 <span className="home-summary-label">Bekleyen eğitimler</span>

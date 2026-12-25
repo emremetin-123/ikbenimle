@@ -29,7 +29,7 @@ module.exports = (db) => {
         validate({ body: changePasswordSchema }),
         asyncHandler(controller.changePassword)
     );
-    router.get('/session', authenticatePendingSession, controller.session);
+    router.get('/session', authenticatePendingSession, asyncHandler(controller.session));
 
     return router;
 };

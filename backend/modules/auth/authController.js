@@ -24,8 +24,8 @@ function createAuthController(service) {
                 res
             }));
         },
-        session(req, res) {
-            res.json(service.getSession(req.user, req.authSession));
+        async session(req, res) {
+            res.json(await service.getSession(req.user, req.authSession));
         }
     };
 }

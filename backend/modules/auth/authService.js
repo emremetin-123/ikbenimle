@@ -1,5 +1,6 @@
 const bcrypt = require('bcryptjs');
 const { AppError } = require('../../core/http');
+const { getDisabledModules } = require('../settings/moduleSettingsService');
 const {
     assertLoginAllowed,
     recordLoginFailure,
@@ -17,7 +18,7 @@ const {
     getSessionPolicy
 } = require('../../services/sessionService');
 
-const publicUser = (user, session = null) => ({
+const publicUser = (user, session, disabledModules) => ({
     id: user.id,
     role: user.role,
     name: user.name,
@@ -29,6 +30,7 @@ const publicUser = (user, session = null) => ({
     permissions: user.permissions,
     photo_url: user.photo_path || user.photo_url || null,
     must_change_password: Boolean(Number(user.must_change_password)),
+    disabled_modules: disabledModules,
     session_policy: getSessionPolicy(session)
 });
 
@@ -39,6 +41,8 @@ const authenticationError = () => new AppError(
 );
 
 function createAuthService(db, repository) {
+    const describeUser = async (user, session) => publicUser(user, session, await getDisabledModules(db));
+
     return {
         async login({ employeeId, password, req, res }) {
             const guard = await assertLoginAllowed(db, req, employeeId);
@@ -63,7 +67,7 @@ function createAuthService(db, repository) {
             }
             await clearAccountLoginGuard(db, guard.keys);
             const session = await createSession(db, user, req, res);
-            return publicUser(user, session);
+            return describeUser(user, session);
         },
         async changePassword({ currentPassword, newPassword, req, res }) {
             const { user } = req;
@@ -109,7 +113,7 @@ function createAuthService(db, repository) {
                 }
             });
             await clearPasswordChangeGuard(db, user.id);
-            return publicUser({ ...user, must_change_password: false }, session);
+            return describeUser({ ...user, must_change_password: false }, session);
         },
         async logout(req, res) {
             await revokeSession(db, req.sessionToken, req, req.user.id);
@@ -120,7 +124,7 @@ function createAuthService(db, repository) {
             clearSessionCookies(res);
         },
         getSession(user, session) {
-            return publicUser(user, session);
+            return describeUser(user, session);
         }
     };
 }

@@ -6,6 +6,7 @@ import type { AdminUser, DocumentRequest, DocumentRequestStatus, DocumentRequest
 import { ExportExcelButton } from './components/ExportExcelButton';
 import { PaginationControls } from './components/PaginationControls';
 import { Edit3, FileText, Plus, Settings, Upload } from 'lucide-react';
+import { useAuth } from './AuthContext';
 import { api } from './services/api';
 import { queryKeys } from './queryClient';
 import { useAppFeedback } from './components/AppFeedback';
@@ -19,6 +20,8 @@ type AdminDocTab = 'payroll' | 'requests' | 'types';
 const requestStatuses: DocumentRequestStatus[] = ['Beklemede', 'Hazırlanıyor', 'Tamamlandı', 'Reddedildi'];
 
 export const AdminDocuments = () => {
+    const { user } = useAuth();
+    const payrollEnabled = !user?.disabled_modules?.includes('payroll');
     const feedback = useAppFeedback();
     const queryClient = useQueryClient();
     const [page, setPage] = useState(1);
@@ -229,13 +232,13 @@ export const AdminDocuments = () => {
 
     const tabs: { key: AdminDocTab; label: string; icon: React.ReactNode }[] = [
         { key: 'requests', label: 'Belge Talepleri', icon: <FileText size={18} /> },
-        { key: 'payroll', label: 'Bordro Yükleme', icon: <Upload size={18} /> },
+        ...(payrollEnabled ? [{ key: 'payroll' as const, label: 'Bordro Yükleme', icon: <Upload size={18} /> }] : []),
         { key: 'types', label: 'Belge Türleri', icon: <Settings size={18} /> }
     ];
 
     return (
         <div className="admin-documents-page">
-            <ModulePageHeader title="Belge İşlemleri" description="Bordro yükleyin, çalışan belge taleplerini karşılayın ve talep formlarını yönetin." icon={<FileText />} />
+            <ModulePageHeader title="Belge İşlemleri" description={`${payrollEnabled ? 'Bordro yükleyin, ç' : 'Ç'}alışan belge taleplerini karşılayın ve talep formlarını yönetin.`} icon={<FileText />} />
 
             <div className="document-tab-bar">
                 {tabs.map(tab => (
@@ -287,7 +290,7 @@ export const AdminDocuments = () => {
                 </div>
             )}
 
-            {activeTab === 'payroll' && (
+            {payrollEnabled && activeTab === 'payroll' && (
                 <div className="premium-card admin-document-payroll-panel">
                     <div className="admin-document-payroll-header">
                         <h3 className="admin-document-payroll-title">Kişiye Özel Bordro Yükle</h3>
