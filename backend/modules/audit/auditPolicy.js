@@ -13,7 +13,8 @@ const ACTIONS = {
     assign: 'Atama', complete: 'Tamamlama', reopen: 'Yeniden açma', hold: 'Korumaya alma', release: 'Korumayı kaldırma',
     quiz: 'Sınav gönderimi', cancel: 'İptal', publish: 'Yayınlama', archive: 'Arşivleme', decision: 'Karar',
     analyze: 'PDF analizi',
-    login_success: 'Giriş', login_failed: 'Başarısız giriş', logout: 'Çıkış', logout_all: 'Tüm oturumlardan çıkış', session_expired: 'Oturum süresi doldu'
+    login_success: 'Giriş', login_failed: 'Başarısız giriş', logout: 'Çıkış', logout_all: 'Tüm oturumlardan çıkış', session_expired: 'Oturum süresi doldu',
+    password_changed: 'Parola değiştirme', password_change_failed: 'Başarısız parola değiştirme'
 };
 const stamp = value => new Date(value).toISOString().replace('T', ' ').replace('Z', '');
 const cutoff = (days, now = Date.now()) => stamp(Number(new Date(now)) - days * 86_400_000);

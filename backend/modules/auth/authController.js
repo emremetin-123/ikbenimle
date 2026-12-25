@@ -16,6 +16,14 @@ function createAuthController(service) {
             await service.logoutAll(req, res);
             res.json({ message: 'Tüm oturumlar kapatıldı.' });
         },
+        async changePassword(req, res) {
+            res.json(await service.changePassword({
+                currentPassword: req.body.current_password,
+                newPassword: req.body.new_password,
+                req,
+                res
+            }));
+        },
         session(req, res) {
             res.json(service.getSession(req.user, req.authSession));
         }

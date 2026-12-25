@@ -33,8 +33,8 @@ async function bootstrapInitialAdmin() {
             const passwordHash = await bcrypt.hash(password, 12);
             await tx.run(
                 `INSERT INTO users
-                    (employee_id, name, password_hash, role, status, permissions)
-                 VALUES (?, ?, ?, 'admin', 'active', ?)`,
+                    (employee_id, name, password_hash, role, status, permissions, must_change_password)
+                 VALUES (?, ?, ?, 'admin', 'active', ?, 1)`,
                 [employeeId, name, passwordHash, JSON.stringify([])]
             );
         });

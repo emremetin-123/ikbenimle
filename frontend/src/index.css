@@ -4,6 +4,7 @@
 @import './styles/components.css';
 @import './styles/employee-theme.css';
 @import './styles/module-login.css';
+@import './styles/module-password.css';
 @import './styles/module-notifications.css';
 @import './styles/module-ai-settings.css';
 @import './styles/module-integrations.css';

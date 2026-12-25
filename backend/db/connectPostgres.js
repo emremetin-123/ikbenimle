@@ -1,6 +1,10 @@
-const { Pool } = require('pg');
+const { Pool, types } = require('pg');
 const { PostgresAdapter } = require('./postgresAdapter');
 const { instrumentDatabase } = require('./monitoredDatabase');
+
+// pg, COUNT gibi bigint sonuçlarını metin döndürür. API sözleşmesi ve SQLite
+// adaptörü sayı bekler; buradaki değerler güvenli tam sayı aralığındadır.
+types.setTypeParser(types.builtins.INT8, Number);
 
 const wait = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds));
 

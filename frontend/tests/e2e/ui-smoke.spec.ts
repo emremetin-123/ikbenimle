@@ -32,6 +32,18 @@ test('login is usable and accessible', async ({ page }) => {
   await expectNoSeriousA11yViolations(page);
 });
 
+test('failed login explains the problem instead of showing an error code', async ({ page }) => {
+  await page.route('**/api/session', (route) => route.fulfill({ status: 401, json: {} }));
+  await page.route('**/api/login', (route) => route.fulfill({
+    status: 401, json: { error: 'AUTHENTICATION_FAILED', message: 'Kullanıcı bilgileri doğrulanamadı.' },
+  }));
+  await page.goto('/login');
+  await page.getByLabel('Sicil Numarası').fill('1001');
+  await page.getByLabel('Şifre', { exact: true }).fill('yanlis-parola');
+  await page.getByRole('button', { name: 'Giriş Yap' }).click();
+  await expect(page.getByRole('alert')).toHaveText('Kullanıcı bilgileri doğrulanamadı.');
+});
+
 test('employee home renders without overflow', async ({ page }) => {
   await mockAuthenticatedApi(page);
   await page.goto('/employee/anasayfa');

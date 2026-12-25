@@ -151,6 +151,7 @@ export interface AuthUser {
   role: UserRole;
   permissions: Permission[];
   photo_url?: string | null;
+  must_change_password?: boolean;
   session_policy?: SessionPolicy;
 }
 

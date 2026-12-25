@@ -113,6 +113,7 @@ export function UserFormModal({
               controlId="admin-user-password"
               label={mode === 'create' ? 'Şifre' : 'Yeni Şifre'}
               className="admin-user-field"
+              hint="Bu şifre geçicidir. Çalışan ilk girişinde kendi şifresini belirler."
             >
               <input
                 id="admin-user-password"
@@ -122,6 +123,7 @@ export function UserFormModal({
                 onChange={(event) => setField('password', event.target.value)}
                 required={mode === 'create'}
                 minLength={10}
+                aria-describedby="admin-user-password-hint"
                 placeholder={mode === 'edit' ? 'Değişmeyecekse boş bırakın' : undefined}
               />
             </FormField>

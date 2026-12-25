@@ -76,6 +76,7 @@ Seçili test dosyaları `frontend/tests/e2e/` altında:
 | `user-status.spec.ts` | Kullanıcıyı pasife alma/aktifleştirme, onaydan vazgeçme ve salt okunur liste alanlarının güncelleme isteğine taşınmaması |
 | `polyvalence.spec.ts`, `polyvalence-compact.spec.ts` | Takvim, bölüm kapsamı, puanlama, modal ve 30×30 değerlendirme düzeni |
 | `polyvalence-report-design.spec.ts` | Hedef karşılama/tamamlanma ayrımı, hedef çubukları, filtre ve boş veri |
+| `password-change.spec.ts` | Geçici parolanın zorunlu değişimi, profilden parola değiştirme ve sunucu hatası |
 | `profile-update.spec.ts` | Eğitim kaydı bulunan profilde doğum tarihi ve bedenin korunması |
 | `profile-design.spec.ts` | Dört ekran boyutunda profil düzeni ve form erişilebilirliği, rozet toplamı/sayfalama, kayıt hatası/iptal, fotoğraf yenileme ve veri hatasından toparlanma |
 | `portrait-layout.spec.ts` | Yatay/dikey fotoğraf ve boş avatarda boyut, dairesel hizalama, kamera oranı/örtüşmesi ve 320px taşma kontrolü |

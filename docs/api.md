@@ -134,6 +134,7 @@ aynı kökü kullanır; bunlar doğrudan sunucu köküne yapılan istekler deği
 | Prefix | İşlev | Yetki özeti |
 | --- | --- | --- |
 | `/api/login`, `/logout`, `/session` | Oturum yaşam döngüsü | Login hariç oturum |
+| `/api/change-password` | Kendi parolasını değiştirme | Oturum |
 | `/api/videos`, `/video`, `/lesson`, `/assignment` | Çalışan eğitim akışı | Oturum ve atama sahipliği |
 | `/api/admin/video`, `/admin/assign*` | Eğitim yönetimi | `manage_education` |
 | `/api/admin/audit-logs*` | İşlem günlüğü, dışa aktarma ve koruma | Yalnız admin |
@@ -215,6 +216,17 @@ Login ve `GET /api/session` kullanıcı bilgisine ek olarak `session_policy`
 döndürür. Bu nesne idle, mutlak ve uyarı süreleriyle oturuma ait gerçek bitiş
 zamanlarını içerir. `POST /api/logout` için istemci `401` veya `403` yanıtını
 zaten kapanmış oturum olarak kabul edebilir.
+
+`must_change_password` alanı geçici parolayı belirtir. `true` iken oturum yolları
+dışındaki istekler `403 PASSWORD_CHANGE_REQUIRED` döndürür.
+`POST /api/change-password` gövdesi `current_password` ve `new_password` alır;
+başarıda oturum çerezlerini yeniler ve session yanıtıyla aynı nesneyi döndürür.
+Hatalar: `400 CURRENT_PASSWORD_INVALID`, `400 PASSWORD_UNCHANGED`,
+`409 PASSWORD_CHANGE_CONFLICT`, `429 TOO_MANY_ATTEMPTS`. Kurallar:
+[Kimlik Doğrulama](authentication.md#parola-değiştirme).
+
+`DELETE /api/admin/users/:id` olmayan kullanıcı için `404`, admin olmayan aktörün
+admin hedefi için `403` döndürür.
 
 ## Eğitim rozet yüklemesi
 

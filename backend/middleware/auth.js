@@ -13,7 +13,7 @@ const setAuthDatabase = (db) => {
 
 const isMutation = (method) => !['GET', 'HEAD', 'OPTIONS'].includes(String(method || '').toUpperCase());
 
-const authenticateToken = async (req, res, next) => {
+const createAuthenticator = ({ allowPendingPasswordChange }) => async (req, res, next) => {
     if (!authDb) return res.status(503).json({ error: 'AUTH_NOT_READY' });
 
     try {
@@ -34,6 +34,13 @@ const authenticateToken = async (req, res, next) => {
             }
         }
 
+        if (req.user.must_change_password && !allowPendingPasswordChange) {
+            return res.status(403).json({
+                error: 'PASSWORD_CHANGE_REQUIRED',
+                message: 'Devam etmek için parolanızı değiştirmelisiniz.'
+            });
+        }
+
         req.authSessionId = session.sessionId;
         req.authSession = session;
         req.sessionToken = rawToken;
@@ -42,6 +49,10 @@ const authenticateToken = async (req, res, next) => {
         next(error);
     }
 };
+
+const authenticateToken = createAuthenticator({ allowPendingPasswordChange: false });
+// Yalnız oturum yaşam döngüsü ve parola değiştirme route'ları içindir.
+const authenticatePendingSession = createAuthenticator({ allowPendingPasswordChange: true });
 
 const isAdmin = (req, res, next) => {
     if (req.user?.role === 'admin') return next();
@@ -71,6 +82,7 @@ const requirePermission = (permission) => (req, res, next) => {
 
 module.exports = {
     authenticateToken,
+    authenticatePendingSession,
     isAdmin,
     requirePermission,
     hasAdminPanelAccess,

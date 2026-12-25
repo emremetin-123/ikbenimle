@@ -103,7 +103,7 @@ module.exports = function createAdminUserRoutes(db) {
             const password_hash = await bcrypt.hash(password, 10);
             const userId = await db.transaction(async (tx) => {
                 const userResult = await tx.run(
-                    'INSERT INTO users (employee_id, name, department, position, manager_id, status, permissions, password_hash, role) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                    'INSERT INTO users (employee_id, name, department, position, manager_id, status, permissions, password_hash, role, must_change_password) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1)',
                     [employee_id, name, department, position || null, manager_id || null, status || 'active', permissions ? JSON.stringify(permissions) : null, password_hash, role || 'employee']
                 );
                 const createdUserId = userResult.lastID;
@@ -140,12 +140,14 @@ module.exports = function createAdminUserRoutes(db) {
                 return res.status(400).json({ error: 'Kullanici kendi ust amiri olamaz' });
             }
             const newPasswordHash = password && password.trim() ? await bcrypt.hash(password, 10) : null;
+            // Başkasının belirlediği parola geçicidir; kullanıcı ilk girişte değiştirir.
+            const mustChangePassword = String(id) === String(req.user.id) ? 0 : 1;
             await db.transaction(async (tx) => {
                 await tx.run(
                     'UPDATE users SET employee_id = ?, name = ?, department = ?, position = ?, manager_id = ?, status = ?, permissions = ?, role = ?'
-                        + (newPasswordHash ? ', password_hash = ? WHERE id = ?' : ' WHERE id = ?'),
+                        + (newPasswordHash ? ', password_hash = ?, must_change_password = ? WHERE id = ?' : ' WHERE id = ?'),
                     newPasswordHash
-                        ? [employee_id, name, department || null, position || null, manager_id || null, status || 'active', permissions ? JSON.stringify(permissions) : null, role || 'employee', newPasswordHash, id]
+                        ? [employee_id, name, department || null, position || null, manager_id || null, status || 'active', permissions ? JSON.stringify(permissions) : null, role || 'employee', newPasswordHash, mustChangePassword, id]
                         : [employee_id, name, department || null, position || null, manager_id || null, status || 'active', permissions ? JSON.stringify(permissions) : null, role || 'employee', id]
                 );
                 const personalValues = [
@@ -184,6 +186,11 @@ module.exports = function createAdminUserRoutes(db) {
         try {
             if (String(req.params.id) === String(req.user.id)) {
                 return res.status(400).json({ error: 'Aktif hesabınızı silemezsiniz.' });
+            }
+            const targetUser = await db.get('SELECT id, role FROM users WHERE id = ?', [req.params.id]);
+            if (!targetUser) return res.status(404).json({ error: 'Kullanici bulunamadi.' });
+            if (targetUser.role === 'admin' && req.user.role !== 'admin') {
+                return res.status(403).json({ error: 'Yalnizca sistem yoneticisi baska bir yoneticiyi pasiflestirebilir.' });
             }
             await db.transaction(async (tx) => {
                 await tx.run('UPDATE users SET status = ? WHERE id = ?', ['passive', req.params.id]);

@@ -67,7 +67,8 @@ denemeleri tutar:
 
 - 15 dakika içinde 10 başarısız hesap denemesi
 - 30 dakika kilit
-- IP için ayrıca yapılandırılabilir rate limit
+- IP için ayrı eşik: 15 dakikada `LOGIN_IP_RATE_LIMIT_15M` (varsayılan 500) başarısız
+  deneme. Çalışanlar aynı şirket IP'sini paylaştığından hesap eşiği IP'ye uygulanmaz
 - Başarılı login sonrası yalnız hesap guard temizliği; ortak IP geçmişi korunur
 - Kullanıcının varlığını veya kilit durumunu açığa çıkarmayan genel hata
 
@@ -79,8 +80,24 @@ kaydedilir.
 Kullanıcı parolaları bcrypt hash olarak saklanır. Seed kodunda cost 10
 kullanılır. Düz metin parola veritabanına veya loga yazılmamalıdır.
 
-TODO: Kod tabanında kullanıcı tarafından işletilen parola değiştirme/sıfırlama,
-MFA veya kurumsal SSO akışı bulunmamaktadır.
+## Parola Değiştirme
+
+`POST /api/change-password` mevcut parolayı doğrular. Yeni parola en az 10
+karakter, en fazla 72 byte olmalı ve mevcut paroladan farklı olmalıdır. İşlem
+kullanıcının bütün oturumlarını iptal eder ve isteği yapan cihaza yeni oturum
+açar. 15 dakikada 10 hatalı mevcut parola denemesi bu işlemi 30 dakika kilitler;
+girişi kilitlemez.
+
+Başka bir kullanıcının belirlediği parola geçicidir: yönetim ekranından oluşturma
+ve sıfırlama ile ilk yönetici bootstrap'i `users.must_change_password` alanını
+işaretler. İşaretli kullanıcı yalnız `/api/session`, `/api/logout`,
+`/api/logout-all` ve `/api/change-password` yollarını kullanabilir; oturum isteyen
+diğer yollar `403 PASSWORD_CHANGE_REQUIRED` döndürür. Kendi parolasını yönetim
+ekranından değiştiren yönetici işaretlenmez. Alan eklenmeden önceki hesaplar
+işaretli değildir.
+
+Parolasını unutan kullanıcı için kendi kendine sıfırlama, MFA veya kurumsal SSO
+akışı yoktur; parolayı yetkili yönetici sıfırlar.
 
 ## Makine Kimlik Doğrulaması
 

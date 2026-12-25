@@ -3,6 +3,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { promisify } = require('node:util');
+const execFileAsync = promisify(require('node:child_process').execFile);
 
 process.env.DB_TYPE = 'sqlite';
 process.env.SEED_DEFAULT_USERS = 'false';
@@ -18,31 +20,43 @@ const { createFeedbackRepository } = require('../modules/feedback/feedbackReposi
 const { createFeedbackService } = require('../modules/feedback/feedbackService');
 const { createDocumentFileService } = require('../modules/personalInfo/documentFileService');
 
-test('upload storage Cloudinary metadata ve sinirli cleanup retry uygular', async () => {
+test('hassas ekler Cloudinary acikken de yerelde tutulur, eski CDN kayitlari temizlenebilir', async () => {
     let deleteAttempts = 0;
     const storage = createUploadStorageService({
-        useCloudinary: true,
-        uploadToCloudinary: async () => ({
-            url: 'https://cdn.example.test/file.pdf',
-            public_id: 'calisanportal/feedback/file'
-        }),
         deleteFromCloudinary: async () => {
             deleteAttempts += 1;
             if (deleteAttempts < 3) throw new Error('temporary delete failure');
         }
     });
 
-    const stored = await storage.store({
-        buffer: Buffer.from('%PDF-test'),
+    assert.deepEqual(await storage.store({
+        filename: 'feedback-1.pdf',
         mimetype: 'application/pdf'
-    }, 'feedback');
-    assert.deepEqual(stored, {
+    }, 'feedback'), {
+        filePath: '/uploads/feedback/feedback-1.pdf',
+        provider: 'local',
+        storageKey: 'feedback-1.pdf'
+    });
+
+    // Cloudinary ayarlari modul yuklenirken okundugu icin ayri process gerekir.
+    const { stdout } = await execFileAsync(process.execPath, ['-e', `
+        const { docUpload, feedbackUpload, newsUpload, useCloudinary } = require('./config/multer');
+        console.log(JSON.stringify([useCloudinary, ...[docUpload, feedbackUpload, newsUpload]
+            .map(item => typeof item.storage.getDestination === 'function')]));
+    `], {
+        cwd: path.join(__dirname, '..'),
+        env: {
+            ...process.env,
+            CLOUDINARY_CLOUD_NAME: 'demo', CLOUDINARY_API_KEY: 'key', CLOUDINARY_API_SECRET: 'secret'
+        }
+    });
+    assert.deepEqual(JSON.parse(stdout.trim().split('\n').at(-1)), [true, true, true, false]);
+
+    await storage.remove({
         filePath: 'https://cdn.example.test/file.pdf',
         provider: 'cloudinary',
         storageKey: 'calisanportal/feedback/file'
     });
-
-    await storage.remove(stored);
     assert.equal(deleteAttempts, 3);
     assert.equal(
         cloudinaryKeyFromUrl(

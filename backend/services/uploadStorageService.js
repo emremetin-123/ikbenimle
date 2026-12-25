@@ -1,9 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const {
-    uploadToCloudinary,
-    deleteFromCloudinaryStrict,
-    useCloudinary
+    deleteFromCloudinaryStrict
 } = require('../config/multer');
 
 const uploadsRoot = path.resolve(__dirname, '..', 'uploads');
@@ -30,25 +28,13 @@ const cloudinaryKeyFromUrl = filePath => {
 };
 
 const createUploadStorageService = (dependencies = {}) => {
-    const cloudinaryEnabled = dependencies.useCloudinary ?? useCloudinary;
-    const cloudinaryUpload = dependencies.uploadToCloudinary || uploadToCloudinary;
     const cloudinaryDelete = dependencies.deleteFromCloudinary || deleteFromCloudinaryStrict;
     const unlink = dependencies.unlink || (target => fs.promises.unlink(target));
 
+    // Bu servis kişisel belge ve geri bildirim ekleri içindir. CDN adresleri uygulamanın
+    // sahiplik denetiminden geçmediği için yeni dosyalar yalnız yerel depoya yazılır.
     const store = async (file, folder) => {
         if (!file) return null;
-        if (cloudinaryEnabled) {
-            if (!file.buffer) throw new Error('UPLOAD_MEMORY_BUFFER_MISSING');
-            const resourceType = file.mimetype?.startsWith('image/') ? 'image' : 'raw';
-            const uploaded = await cloudinaryUpload(file.buffer, folder, {
-                resource_type: resourceType
-            });
-            return {
-                filePath: uploaded.url,
-                provider: 'cloudinary',
-                storageKey: uploaded.public_id
-            };
-        }
         if (!file.filename) throw new Error('UPLOAD_DISK_FILENAME_MISSING');
         return {
             filePath: `/uploads/${folder}/${file.filename}`,

@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react';
 import { BrowserRouter as Router, Navigate, useLocation, useParams, useNavigate } from './router';
 import { AuthProvider, useAuth } from './AuthContext';
 import { Login } from './Login';
+import { PasswordChangeRequired } from './PasswordChangeRequired';
 import { DashboardLayout } from './layouts/DashboardLayout';
 import { SessionTimeout } from './SessionTimeout';
 import { LoadingIndicator } from './components/LoadingIndicator';
@@ -61,6 +62,7 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const { user, loading } = useAuth();
   if (loading) return <LoadingIndicator label="Oturum bilgileri yükleniyor" />;
   if (!user) return <Navigate to="/login" replace />;
+  if (user.must_change_password) return <PasswordChangeRequired />;
 
   return <>{children}</>;
 };

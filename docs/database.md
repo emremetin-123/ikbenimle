@@ -79,6 +79,13 @@ ayrı adımda çalıştırılmalıdır; uygulama açılışı migration çalış
 `uploads/feedback-comments` dizininde rastgele anahtarla tutulur ve yüklemeler
 ile birlikte yedeklenir. Down işlemi iki kolonu kaldırır.
 
+### Geçici parola işareti
+
+`027_password_change`, `users` tablosuna varsayılanı `0` olan
+`must_change_password` kolonunu ekler. Mevcut kullanıcılar etkilenmez. Down
+kolonu kaldırır. Backend bu kolonu okuduğu için migration dağıtımdan önce
+çalıştırılmalıdır.
+
 ## Migration
 
 CLI:

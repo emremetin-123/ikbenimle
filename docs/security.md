@@ -10,6 +10,7 @@ Görev detayları ve puan mutasyonları ayrıca değerlendirici sahipliğini den
 ### Kimlik ve Oturum
 
 - bcrypt parola hash'i
+- Yönetici tarafından belirlenen parolanın ilk girişte zorunlu değişimi
 - Veritabanı destekli, hash saklanan opaque session token
 - HttpOnly, Secure production cookie ve SameSite Lax
 - Mutasyonlarda sunucu oturumuna bağlı CSRF token doğrulaması
@@ -124,11 +125,8 @@ manuel silme API'si yoktur; ayrıcalıklı DB erişimi için WORM garantisi veri
 
 ## Açık Riskler
 
-3 Kasım 2026 yerel incelemesinde kullanıcı yöneticisinin admin pasifleştirebilmesi,
-doğrudan backend dosya erişiminde yol normalleştirme farkı ve Cloudinary hassas
-ek teslimatında koşullu erişim riski belirlendi. Kanıt, üretim etkisinin sınırları
-ve kapanış koşulları [Bilinen sorunlar](known-issues.md) içinde tutulur. Upload
-kontrollerine ilişkin yukarıdaki açıklamalar bu istisnalarla değerlendirilmelidir.
+Doğrulanmış açık hatalar ve kapanış koşulları [Bilinen sorunlar](known-issues.md)
+içinde tutulur.
 
 Bağımlılıkların güvenlik durumu kilit dosyası ve güncel CI taramasıyla
 izlenir. Geçmiş bir `npm audit` sonucu sonraki sürümler için güvence değildir.
@@ -136,7 +134,7 @@ izlenir. Geçmiş bir `npm audit` sonucu sonraki sürümler için güvence deği
 - Body almayan işlemler ve dosyanın kendisini doğrulayan upload middleware'leri
   dışında dış girdili kritik mutation route'ları ortak Zod middleware'ini
   kullanır. Yeni route'larda bu standardın korunması gerekir.
-- MFA, SSO ve kullanıcı tarafından parola sıfırlama akışı yoktur.
+- MFA, SSO ve unutulan parolayı kendi kendine sıfırlama akışı yoktur.
 - Public health endpoint'leri sınırlı operasyon durumunu açığa çıkarır.
 - Root seviyesinde ürün lisansı ve resmi veri saklama politikası yoktur.
 

@@ -154,8 +154,9 @@ const announcementUpload = multer({
     }
 });
 
+// Kişisel belge ve geri bildirim ekleri Cloudinary açık olsa da yerelde tutulur.
 const docUpload = multer({
-    storage: useCloudinary ? multer.memoryStorage() : makeStorage('documents'),
+    storage: makeStorage('documents'),
     limits: { fileSize: 20 * 1024 * 1024 },
     fileFilter: (_req, file, cb) => {
         if (!matchesAllowedType(file, DOCUMENT_MIMES)) {
@@ -173,7 +174,7 @@ const feedbackFileFilter = (_req, file, cb) => {
     cb(null, true);
 };
 const feedbackUpload = multer({
-    storage: useCloudinary ? multer.memoryStorage() : makeStorage('feedback'),
+    storage: makeStorage('feedback'),
     limits: { fileSize: 20 * 1024 * 1024 },
     fileFilter: feedbackFileFilter
 });

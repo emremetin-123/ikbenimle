@@ -83,8 +83,10 @@ kontrolü yapılır. Başlıca sınırlar:
 
 Yerel dosyalar `backend/uploads` altında tutulur ve doğrudan public değildir.
 `/uploads` oturum, nesne sahipliği ve izin kontrolünden geçer. Cloudinary
-yapılandırıldığında desteklenen görsel, eğitim, belge ve geri bildirim ekleri
-memory upload üzerinden Cloudinary'ye aktarılır. Belge ve geri bildirim
+yapılandırıldığında yalnız profil, haber ve duyuru dosyaları memory upload
+üzerinden Cloudinary'ye aktarılır; eğitim, belge ve geri bildirim ekleri yerelde
+kalır. Üst dizin geçişi, boş parça, ters bölü veya bozuk kodlama içeren
+`/uploads` yolları normalleştirilmeden `400` ile reddedilir. Belge ve geri bildirim
 kayıtları provider/nesne anahtarını saklar; başarısız DB yazımlarında yeni
 storage nesnesi sınırlı tekrar ile temizlenir.
 

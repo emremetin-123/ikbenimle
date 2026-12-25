@@ -17,6 +17,7 @@ const feedback = require('./definitions/feedback');
 const trainingBadges = require('./definitions/trainingBadges');
 const auditLogs = require('./definitions/auditLogs');
 const payrollIntegrations = require('./definitions/payrollIntegrations');
+const passwordChange = require('./definitions/passwordChange');
 
 const MIGRATIONS = [
     ...base,
@@ -37,7 +38,8 @@ const MIGRATIONS = [
     ...feedback,
     ...trainingBadges,
     ...auditLogs,
-    ...payrollIntegrations
+    ...payrollIntegrations,
+    ...passwordChange
 ].sort((left, right) => left.version.localeCompare(right.version));
 
 module.exports = { MIGRATIONS };

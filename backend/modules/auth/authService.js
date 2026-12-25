@@ -3,7 +3,10 @@ const { AppError } = require('../../core/http');
 const {
     assertLoginAllowed,
     recordLoginFailure,
-    clearAccountLoginGuard
+    clearAccountLoginGuard,
+    isPasswordChangeLocked,
+    recordPasswordChangeFailure,
+    clearPasswordChangeGuard
 } = require('../../services/loginGuardService');
 const {
     audit,
@@ -25,6 +28,7 @@ const publicUser = (user, session = null) => ({
     status: user.status || 'active',
     permissions: user.permissions,
     photo_url: user.photo_path || user.photo_url || null,
+    must_change_password: Boolean(Number(user.must_change_password)),
     session_policy: getSessionPolicy(session)
 });
 
@@ -60,6 +64,52 @@ function createAuthService(db, repository) {
             await clearAccountLoginGuard(db, guard.keys);
             const session = await createSession(db, user, req, res);
             return publicUser(user, session);
+        },
+        async changePassword({ currentPassword, newPassword, req, res }) {
+            const { user } = req;
+            const reject = async (error, reason) => {
+                await audit(db, req, 'password_change_failed', false, user.id, { reason });
+                throw error;
+            };
+            if (await isPasswordChangeLocked(db, user.id)) {
+                await reject(new AppError(
+                    429,
+                    'TOO_MANY_ATTEMPTS',
+                    'Çok fazla hatalı deneme yapıldı. Lütfen daha sonra tekrar deneyin.'
+                ), 'guard_rejected');
+            }
+            const previousHash = (await repository.findPasswordHash(user.id))?.password_hash;
+            if (!previousHash || !await bcrypt.compare(currentPassword, previousHash)) {
+                await recordPasswordChangeFailure(db, user.id);
+                await reject(new AppError(
+                    400,
+                    'CURRENT_PASSWORD_INVALID',
+                    'Mevcut parolanız doğrulanamadı.'
+                ), 'invalid_current_password');
+            }
+            if (currentPassword === newPassword) {
+                throw new AppError(
+                    400,
+                    'PASSWORD_UNCHANGED',
+                    'Yeni parola mevcut paroladan farklı olmalıdır.'
+                );
+            }
+            const nextHash = await bcrypt.hash(newPassword, 10);
+            // Parola, eski oturumların iptali ve yeni oturum birlikte yazılır.
+            const session = await createSession(db, user, req, res, {
+                eventType: 'password_changed',
+                beforeCreate: async (tx) => {
+                    if (!await repository.replacePassword(tx, user.id, previousHash, nextHash)) {
+                        throw new AppError(
+                            409,
+                            'PASSWORD_CHANGE_CONFLICT',
+                            'Parolanız bu sırada değiştirildi. Yeniden giriş yapın.'
+                        );
+                    }
+                }
+            });
+            await clearPasswordChangeGuard(db, user.id);
+            return publicUser({ ...user, must_change_password: false }, session);
         },
         async logout(req, res) {
             await revokeSession(db, req.sessionToken, req, req.user.id);

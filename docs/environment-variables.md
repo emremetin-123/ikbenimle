@@ -14,7 +14,7 @@ kısıtlı secret dosyalarında tutulur. Bu dokümandaki örnekler placeholder'd
 | `PUBLIC_APP_URL` | Sertifika/link gibi public URL | Production'da zorunlu |
 | `LOG_LEVEL` | Pino seviyesi | `info` |
 | `API_RATE_LIMIT_5M` | IP başına 5 dakikalık API limiti | `30000` |
-| `LOGIN_IP_RATE_LIMIT_15M` | IP başına login limiti | `500` |
+| `LOGIN_IP_RATE_LIMIT_15M` | IP başına 15 dakikalık başarısız login limiti ve kalıcı IP kilidinin eşiği | `500` |
 | `SLOW_QUERY_MS` | Yavaş sorgu eşiği | `500` |
 | `INTEGRATION_RATE_LIMIT_PER_MINUTE` | API anahtarı başına makine API limiti | `600` |
 | `INTEGRATION_BALANCE_STALE_HOURS` | İzin bakiyesinin eski sayılacağı süre | `36` |
@@ -60,7 +60,7 @@ kısıtlı secret dosyalarında tutulur. Bu dokümandaki örnekler placeholder'd
 | `ALLOW_INITIAL_ADMIN_BOOTSTRAP` | Boş veritabanında tek seferlik production admin oluşturma izni | `false` |
 | `INITIAL_ADMIN_EMPLOYEE_ID` | İlk yöneticinin sicil/kullanıcı adı | Bootstrap sırasında zorunlu |
 | `INITIAL_ADMIN_NAME` | İlk yöneticinin görünen adı | Bootstrap sırasında zorunlu |
-| `INITIAL_ADMIN_PASSWORD` | İlk yöneticinin en az 12 karakterli geçici parolası | Bootstrap sonrasında kaldırılır |
+| `INITIAL_ADMIN_PASSWORD` | İlk yöneticinin en az 12 karakterli geçici parolası; ilk girişte değiştirilir | Bootstrap sonrasında kaldırılır |
 
 ## AI ve Dosya Depolama
 
@@ -69,7 +69,7 @@ kısıtlı secret dosyalarında tutulur. Bu dokümandaki örnekler placeholder'd
 | `GEMINI_API_KEY` | Gemini server-side anahtarı |
 | `GEMINI_MODEL` | Kullanılacak model |
 | `GOOGLE_API_KEY` | Legacy Gemini anahtar fallback'i |
-| `CLOUDINARY_CLOUD_NAME` | Opsiyonel Cloudinary hesabı |
+| `CLOUDINARY_CLOUD_NAME` | Opsiyonel Cloudinary hesabı; belge ve geri bildirim ekleri her durumda yerelde kalır |
 | `CLOUDINARY_API_KEY` | Cloudinary API anahtarı |
 | `CLOUDINARY_API_SECRET` | Cloudinary secret |
 | `TRAINING_PROGRESS_ENFORCEMENT` | Eğitim izleme doğrulaması: `enforce` (varsayılan) veya geçici `observe` |

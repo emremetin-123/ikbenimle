@@ -78,7 +78,8 @@ const EXPECTED_MIGRATION_CHECKSUMS = [
     '00775177555d7e3b0e2a08453616d0fc4f9826ae39846ccb3c402fb78d967104',
     '64f61085da3fb010939a75c017630f485abe7992a003a530d4b7521160fb3212',
     'fe80af0cb84718c671ca093eb5f33ef99360776b6d603fe235b6e7fb52ae5b82',
-    '6203b3bf5ddf72ab26405449e16ec77da0210949dfdf9e7d70ca5af78b33f040'
+    '6203b3bf5ddf72ab26405449e16ec77da0210949dfdf9e7d70ca5af78b33f040',
+    '9f0317454fabfaede4e24a64461cb75e2c382abb64996cec51f02da5eaa1d52e'
 ];
 
 test('polivalans router fabrikasi her mount icin ayri router uretir', () => {

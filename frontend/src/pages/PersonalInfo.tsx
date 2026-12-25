@@ -9,6 +9,7 @@ import { queryKeys } from '../queryClient';
 import { profileUpdatePayload } from './personal-info/personalInfoSupport';
 import { BadgeCollection } from './personal-info/BadgeCollection';
 import { TrainingCertificateModal } from '../components/TrainingCertificateModal';
+import { AccountSecurityCard } from './personal-info/AccountSecurityCard';
 import { ProfileDetailsForm } from './personal-info/ProfileDetailsForm';
 import { LoadingIndicator } from '../components/LoadingIndicator';
 import { AsyncState } from '../components/AsyncState';
@@ -129,6 +130,7 @@ export const PersonalInfo = () => {
             onSave={saveProfile}
           />
         )}
+        <AccountSecurityCard />
       </div>
       {certificate && (
         <TrainingCertificateModal key={certificate.assignment_id || certificate.id} certificate={certificate} onClose={() => setCertificate(null)} />

@@ -6,6 +6,7 @@ const { createAdminTrainingCatalogRepository } = require('../modules/training/ad
 const { createAdminTrainingCatalogService } = require('../modules/training/adminTrainingCatalogService');
 const { createEmployeeLearningRepository } = require('../modules/employee/employeeLearningRepository');
 const { createEmployeeLearningService } = require('../modules/employee/employeeLearningService');
+const { assertLoginAllowed, recordLoginFailure, constants: { MAX_FAILURES } } = require('../services/loginGuardService');
 
 const postgresUrl = process.env.POSTGRES_TEST_URL;
 
@@ -40,6 +41,13 @@ test('PostgreSQL migration, CRUD ve transaction sözleşmesini destekler', {
 
         const user = await db.get('SELECT employee_id, name FROM users WHERE id = ?', [inserted.lastID]);
         assert.equal(user.employee_id, 'pg-test');
+        assert.deepEqual(await db.get('SELECT COUNT(*) AS total FROM users'), { total: 1 });
+
+        const guardRequest = { ip: '192.0.2.60', socket: {} };
+        const guard = await assertLoginAllowed(db, guardRequest, 'pg-test');
+        for (let attempt = 0; attempt < MAX_FAILURES; attempt += 1) await recordLoginFailure(db, guard.keys);
+        assert.equal((await assertLoginAllowed(db, guardRequest, 'pg-test')).allowed, false);
+        assert.equal((await assertLoginAllowed(db, guardRequest, 'pg-other')).allowed, true);
 
         const video = await db.run(
             'INSERT INTO videos (title, requires_full_watch, minimum_watch_percent) VALUES (?, 0, 0)',

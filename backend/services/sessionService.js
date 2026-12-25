@@ -62,7 +62,8 @@ async function audit(db, req, eventType, success, userId = null, metadata = null
     }
 }
 
-async function createSession(db, user, req, res) {
+// beforeCreate, oturum yenilemeyle aynı transaction içinde çalışır.
+async function createSession(db, user, req, res, { eventType = 'login_success', beforeCreate } = {}) {
     const token = randomToken();
     const csrfToken = randomToken();
     const now = Date.now();
@@ -71,6 +72,7 @@ async function createSession(db, user, req, res) {
     const userAgentHash = hash(req.get('user-agent') || '');
 
     await db.transaction(async (tx) => {
+        if (beforeCreate) await beforeCreate(tx);
         await tx.run(
             'UPDATE auth_sessions SET revoked_at = CURRENT_TIMESTAMP WHERE user_id = ? AND revoked_at IS NULL',
             [user.id]
@@ -93,7 +95,7 @@ async function createSession(db, user, req, res) {
 
     res.cookie(SESSION_COOKIE_NAME, token, cookieOptions);
     res.cookie(CSRF_COOKIE_NAME, csrfToken, csrfCookieOptions);
-    await audit(db, req, 'login_success', true, user.id);
+    await audit(db, req, eventType, true, user.id);
     return {
         idleExpiresAt,
         absoluteExpiresAt
@@ -107,7 +109,7 @@ async function loadSession(db, token, req) {
         SELECT s.id AS auth_session_id, s.token_hash, s.csrf_hash, s.last_seen_at,
                s.idle_expires_at, s.absolute_expires_at, s.revoked_at,
                u.id, u.employee_id, u.name, u.department, u.position, u.manager_id,
-               u.role, u.permissions, u.status,
+               u.role, u.permissions, u.status, u.must_change_password,
                p.photo_path
         FROM auth_sessions s
         JOIN users u ON u.id = s.user_id
@@ -154,7 +156,8 @@ async function loadSession(db, token, req) {
             role: row.role,
             permissions: parsePermissions(row.permissions),
             status: row.status,
-            photo_url: row.photo_path || null
+            photo_url: row.photo_path || null,
+            must_change_password: Boolean(Number(row.must_change_password))
         }
     };
 }

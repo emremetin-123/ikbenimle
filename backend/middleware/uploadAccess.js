@@ -4,17 +4,29 @@ const hasPermission = (user, permission) => (
     user?.role === 'admin' || user?.permissions?.includes(permission)
 );
 
+// Sahiplik denetimi ile dosya sunumu aynı yolu görmelidir. Farklı yorumlanabilecek
+// yollar normalleştirilmez, reddedilir.
 const storedPath = (req) => {
     const pathname = String(req.originalUrl || '').split('?')[0];
-    return pathname.startsWith('/uploads/') ? decodeURIComponent(pathname) : '';
+    if (!pathname.startsWith('/uploads/')) return '';
+    let decoded;
+    try {
+        decoded = decodeURIComponent(pathname);
+    } catch {
+        return null;
+    }
+    const segments = decoded.slice(1).split('/');
+    const ambiguous = /[\\\0]/.test(decoded)
+        || segments.some(segment => ['', '.', '..'].includes(segment));
+    return ambiguous ? null : decoded;
 };
 
 const authorizeUpload = (db) => async (req, res, next) => {
     try {
-        const relativePath = String(req.path || '').replace(/^\/+/, '');
-        const folder = relativePath.split('/')[0];
         const filePath = storedPath(req);
+        if (filePath === null) return res.status(400).json({ error: 'INVALID_FILE_PATH' });
         if (!filePath) return res.status(404).json({ error: 'FILE_NOT_FOUND' });
+        const folder = filePath.split('/')[2];
         if (publicFolders.has(folder)) return next();
 
         if (folder === 'documents') {

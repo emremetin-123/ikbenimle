@@ -1,6 +1,7 @@
 import { useState, createContext, useContext, useEffect, useCallback, useRef, type ReactNode } from 'react';
 import type { AuthUser } from './types';
 import { API_BASE } from './config';
+import { api } from './services/api';
 import { normalizePermissions } from './utils/permissions';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { createQueryClient } from './queryClient';
@@ -9,6 +10,7 @@ import { createQueryClient } from './queryClient';
 interface AuthContextType {
     user: AuthUser | null;
     login: (employee_id: string, password: string) => Promise<boolean>;
+    changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
     logout: () => Promise<void>;
     touchSession: () => Promise<boolean>;
     loading: boolean;
@@ -132,7 +134,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         });
         const data = await response.json();
         if (requestId !== authRequestRef.current) throw new Error('Oturum işlemi değişti. Yeniden deneyin.');
-        if (!response.ok) throw new Error(data.error || 'Giriş yapılamadı.');
+        if (!response.ok) throw new Error(data.message || data.error || 'Giriş yapılamadı.');
 
         const currentUser = normalizeUser(data as AuthUser);
         localStorage.removeItem(SESSION_LOGOUT_PENDING_KEY);
@@ -140,6 +142,18 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         replaceSessionUser(currentUser, true);
         return true;
     };
+
+    const changePassword = useCallback(async (currentPassword: string, newPassword: string) => {
+        // Sunucu oturumu yeniler; eski çerezle başlamış kontrollerin sonucu dikkate alınmaz.
+        authRequestRef.current += 1;
+        const updated = await api.post<AuthUser>('/api/change-password', {
+            current_password: currentPassword,
+            new_password: newPassword
+        });
+        if (sessionRef.current.user?.id !== updated.id) return;
+        authRequestRef.current += 1;
+        replaceSessionUser(normalizeUser(updated));
+    }, [replaceSessionUser]);
 
     const logout = useCallback(async () => {
         localStorage.setItem(SESSION_LOGOUT_PENDING_KEY, 'true');
@@ -207,7 +221,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }, [user, touchSession]);
 
     return (
-        <AuthContext.Provider value={{ user, login, logout, touchSession, loading }}>
+        <AuthContext.Provider value={{ user, login, changePassword, logout, touchSession, loading }}>
             <QueryClientProvider key={session.version} client={session.client}>
                 {children}
             </QueryClientProvider>

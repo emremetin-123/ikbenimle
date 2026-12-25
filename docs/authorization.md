@@ -51,14 +51,16 @@ Yeni employee formu varsayılan olarak genel `view_*` izinlerini seçer.
 
 | Middleware | Davranış |
 | --- | --- |
-| `authenticateToken` | Session ve mutasyonlarda CSRF doğrular |
+| `authenticateToken` | Session ve mutasyonlarda CSRF doğrular; geçici parolası olan kullanıcıyı reddeder |
+| `authenticatePendingSession` | Aynı doğrulama, geçici parolaya izin verir; yalnız `routes/auth.js` kullanır |
 | `isAdmin` | Yalnız gerçek `admin` rolünü kabul eder |
 | `requirePermission(name)` | Admin veya belirtilen izin |
 | `hasAdminPanelAccess(user)` | Admin veya en az bir `manage_*` iznini denetleyen yardımcı; middleware değildir |
 
 Kullanıcı oluşturma/güncelleme işlemleri, `manage_users` sahibi employee'nin
 kendisini admin yapmasını veya kritik izin yükseltmesini engelleyen ek servis
-kontrollerine sahiptir.
+kontrollerine sahiptir. Admin hesabını yalnız admin değiştirebilir veya
+pasifleştirebilir.
 
 ## Nesne Kapsamı
 
